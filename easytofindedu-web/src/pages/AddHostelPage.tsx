@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import {
   AMENITIES, ROOM_TYPES, CITIES, AREAS_PATNA, SUBAREAS_PATNA,
-  getInitialFormData
+  getInitialFormData, normalizeAmenityKeys
 } from '../lib/hostelFormTypes';
 import type { FormData, PhoneNumber } from '../lib/hostelFormTypes';
 import { Step1BasicInfo } from '../components/hostel/Step1BasicInfo';
@@ -286,6 +286,26 @@ export function AddHostelPage() {
       }
     };
 
+    // The API rejects amenity keys it does not recognise, so rewrite any
+    // legacy spelling (e.g. from an old draft) to the canonical key before
+    // submitting - otherwise the whole registration fails with a 400.
+    const AMENITY_FIELDS = [
+      'in_room_amenities',
+      'washroom_amenities',
+      'utilities',
+      'cleaning',
+      'building_amenities',
+      'recreation',
+      'common_amenities',
+    ] as const;
+
+    AMENITY_FIELDS.forEach((field) => {
+      const value = transformedData[field];
+      if (Array.isArray(value)) {
+        transformedData[field] = normalizeAmenityKeys(value);
+      }
+    });
+
     const data = new FormData();
     data.append('data', JSON.stringify(transformedData));
     photos.forEach((p) => data.append('photos[]', p));
@@ -406,6 +426,19 @@ export function AddHostelPage() {
               <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="font-semibold">{error}</p>
+                {Array.isArray(errorDetails?.errors) && errorDetails.errors.length > 0 && (
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {errorDetails.errors.slice(0, 8).map((e: any, i: number) => (
+                      <li key={i}>
+                        <span className="font-medium">{e.field}</span>
+                        {e.message ? `: ${String(e.message).replace(/"/g, '')}` : ''}
+                      </li>
+                    ))}
+                    {errorDetails.errors.length > 8 && (
+                      <li className="italic">+{errorDetails.errors.length - 8} more…</li>
+                    )}
+                  </ul>
+                )}
                 {errorDetails && (
                   <button
                     type="button"

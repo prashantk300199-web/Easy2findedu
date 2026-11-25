@@ -1,4 +1,10 @@
-// Complete list of ALL amenities from old website
+// Complete list of ALL amenities from old website.
+//
+// The `key` values here MUST match the canonical amenity keys the API
+// validates against (backend: src/constants/amenities.js). The API rejects
+// unknown keys, so a mismatch here fails the whole registration with a 400.
+// Keep this list in sync with the backend - the backend also accepts the
+// legacy spellings listed in AMENITY_KEY_ALIASES below.
 export const AMENITIES = {
   room: [
     { key: "mattress", label: "Mattress (Gadda)" },
@@ -22,12 +28,14 @@ export const AMENITIES = {
   washroom: [
     { key: "indian_toilet", label: "Indian Toilet" },
     { key: "western_toilet", label: "Western Toilet" },
-    { key: "geyser", label: "Geyser" },
+    { key: "geyser", label: "Geyser / Hot Water" },
     { key: "24x7_water_in_washroom", label: "24x7 Water in Washroom" },
-    { key: "separate_bath_toilet", label: "Separate Bath & Toilet" }
+    { key: "separate_bath_and_toilet", label: "Separate Bath & Toilet" },
+    { key: "one_washroom_per_6_students", label: "1 Washroom per 6 Students" }
   ],
   utilities: [
     { key: "wifi", label: "WiFi" },
+    { key: "high_speed_internet", label: "High-Speed Internet" },
     { key: "ro_water", label: "RO Water" },
     { key: "water_cooler", label: "Water Cooler" },
     { key: "24x7_water_supply", label: "24x7 Water Supply" },
@@ -40,8 +48,8 @@ export const AMENITIES = {
   ],
   cleaning: [
     { key: "daily_room_cleaning", label: "Daily Room Cleaning" },
-    { key: "6_days_week_cleaning", label: "6 Days/Week Cleaning" },
-    { key: "5_days_week_cleaning", label: "5 Days/Week Cleaning" }
+    { key: "6_days_in_a_week", label: "6 Days/Week Cleaning" },
+    { key: "5_days_in_a_week", label: "5 Days/Week Cleaning" }
   ],
   building: [
     { key: "lift", label: "Lift / Elevator" },
@@ -50,7 +58,7 @@ export const AMENITIES = {
     { key: "terrace_access", label: "Terrace Access" }
   ],
   recreation: [
-    { key: "common_tv", label: "Common TV" },
+    { key: "tv_in_common_area", label: "TV in Common Area" },
     { key: "common_hall", label: "Common Hall" },
     { key: "indoor_games", label: "Indoor Games" },
     { key: "gym", label: "Gym" },
@@ -59,6 +67,23 @@ export const AMENITIES = {
     { key: "newspaper_magazine", label: "Newspaper / Magazine" }
   ]
 };
+
+/**
+ * Legacy amenity spellings that older clients may still send, mapped onto
+ * their canonical key. The API normalises these server-side as well, so a
+ * stale cached bundle keeps working - this map just makes sure anything we
+ * persist locally (drafts, owner dashboard) also uses the canonical key.
+ */
+export const AMENITY_KEY_ALIASES: Record<string, string> = {
+  separate_bath_toilet: "separate_bath_and_toilet",
+  "6_days_week_cleaning": "6_days_in_a_week",
+  "5_days_week_cleaning": "5_days_in_a_week",
+  common_tv: "tv_in_common_area"
+};
+
+/** Rewrites any legacy amenity key in a list to its canonical form. */
+export const normalizeAmenityKeys = (keys: string[]): string[] =>
+  keys.map((key) => AMENITY_KEY_ALIASES[key] ?? key);
 
 export const ROOM_TYPES = [
   { value: "single_sharing_wall", label: "Single Sharing (Wall)" },

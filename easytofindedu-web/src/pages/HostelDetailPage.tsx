@@ -192,6 +192,9 @@ function RoomsSection({ hostel }: { hostel: Hostel }) {
 
 /* ─── amenities ───────────────────────────────────────────── */
 
+// Keys here are the canonical amenity keys the API stores (backend:
+// src/constants/amenities.js). Using a different spelling here would make
+// the amenity silently disappear from this list.
 const AMENITY_GROUPS: Record<string, string[]> = {
   'Room Amenities': [
     'bed', 'mattress', 'pillow', 'bed_with_storage', 'wardrobe', 'study_table',
@@ -200,21 +203,21 @@ const AMENITY_GROUPS: Record<string, string[]> = {
   ],
   'Washroom Facilities': [
     'indian_toilet', 'western_toilet', 'geyser', '24x7_water_in_washroom',
-    'separate_bath_toilet',
+    'separate_bath_and_toilet', 'one_washroom_per_6_students',
   ],
   'Utilities': [
-    'wifi', 'ro_water', 'water_cooler', '24x7_water_supply', 'electricity_backup',
-    'inverter_backup', 'induction', 'tiffin_service', 'refrigerator',
-    'guest_room_for_parents',
+    'wifi', 'high_speed_internet', 'ro_water', 'water_cooler', '24x7_water_supply',
+    'electricity_backup', 'inverter_backup', 'induction', 'tiffin_service',
+    'refrigerator', 'guest_room_for_parents',
   ],
   'Cleaning Services': [
-    'daily_room_cleaning', '6_days_week_cleaning', '5_days_week_cleaning',
+    'daily_room_cleaning', '6_days_in_a_week', '5_days_in_a_week',
   ],
   'Building Amenities': [
     'lift', 'parking', 'wheelchair_access', 'terrace_access',
   ],
   'Recreation': [
-    'common_tv', 'common_hall', 'indoor_games', 'gym', 'study_room',
+    'tv_in_common_area', 'common_hall', 'indoor_games', 'gym', 'study_room',
     'library', 'newspaper_magazine',
   ],
   'Security': [
