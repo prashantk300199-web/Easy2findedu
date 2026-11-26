@@ -255,7 +255,6 @@ export function Step2AddressRent({ formData, setFormData, handleLiveLocation, cu
             >
               <option value="one_month_fee">One Month Fee</option>
               <option value="two_month_fee">Two Month Fee</option>
-              <option value="three_month_fee">Three Month Fee</option>
               <option value="15_day_fee">15 Day Fee</option>
               <option value="no_deposit">No Deposit</option>
             </select>

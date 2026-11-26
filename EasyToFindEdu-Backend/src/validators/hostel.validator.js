@@ -1,6 +1,10 @@
 import Joi from "joi";
 import { HOSTEL_TYPE } from "../constants/enums.js";
-import { AMENITY_KEYS } from "../constants/amenities.js";
+import {
+  AMENITY_KEYS,
+  AMENITY_ALIAS_KEYS,
+  normalizeAmenityList,
+} from "../constants/amenities.js";
 
 /* -------------------------------------------------------------------------- */
 /*                          🔥 GLOBAL HELPERS (IMPORTANT)                     */
@@ -24,6 +28,27 @@ const parseJSON = (value, helpers) => {
   }
   return value;
 };
+
+/* -------------------------------------------------------------------------- */
+/*                              AMENITY SCHEMA                                 */
+/* -------------------------------------------------------------------------- */
+/**
+ * Amenity arrays accept the canonical keys *and* the legacy spellings listed
+ * in AMENITY_ALIASES. Legacy values are rewritten to their canonical key
+ * before the payload is stored, so the same selection always ends up under
+ * the same key no matter which client sent it.
+ *
+ * Without this, a client that still sends the old spelling fails the whole
+ * registration with a 400 and the owner loses their form data.
+ */
+const amenityList = Joi.alternatives()
+  .try(
+    Joi.array()
+      .items(Joi.string().valid(...AMENITY_KEYS, ...AMENITY_ALIAS_KEYS))
+      .custom(normalizeAmenityList),
+    Joi.string().custom(parseJSON)
+  )
+  .default([]);
 
 /* -------------------------------------------------------------------------- */
 /*                              ENUM CONSTANTS                                */
@@ -50,7 +75,7 @@ const ROOM_TYPES = [
 const roomItemSchema = Joi.object({
   room_type: Joi.string().valid(...ROOM_TYPES).required(),
 
-  total_beds: joiNumber.integer().min(1).required(),
+  total_beds: joiNumber.integer().min(0).required(),
 
   monthly_rent: joiNumber.min(0).required(),
 
@@ -71,7 +96,7 @@ const mealPlanItemSchema = Joi.object({
   meal_type: Joi.string().valid("veg", "non_veg", "both").required(),
 
   service_type: Joi.string()
-    .valid("in_house_kitchen", "tiffin_service")
+    .valid("in_house_kitchen", "somewhere_else_cooked")
     .required(),
 
   menu_card: Joi.object({
@@ -116,7 +141,7 @@ export const createHostelSchema = Joi.object({
         line1: Joi.string().trim().required(),
         line2: Joi.string().trim().allow(""),
         area: Joi.string().trim().required(),
-        subarea: Joi.string().trim().required(),
+        subarea: Joi.string().trim().allow("").empty(""),
         pincode: Joi.string().trim().length(6).required(),
         city: Joi.string().trim().required(),
         state: Joi.string().trim().required(),
@@ -128,18 +153,27 @@ export const createHostelSchema = Joi.object({
 
   /* ----------------------------- Location ------------------------------- */
 
+  // Location is OPTIONAL. Owners can register a hostel using only the
+  // textual address fields. When present, coordinates must be a valid
+  // [lng, lat] pair; when absent or null, registration proceeds without
+  // them. Never default to (0, 0) or any other placeholder.
+
   location: Joi.alternatives()
     .try(
       Joi.object({
         type: Joi.string().valid("Point").default("Point"),
-        coordinates: Joi.array()
-          .items(joiNumber)
-          .length(2)
-          .required(),
+        // Allow both an array of two numbers and `null` (the frontend
+        // sends `null` when the owner skipped map selection).
+        coordinates: Joi.alternatives()
+          .try(
+            Joi.array().items(joiNumber).length(2),
+            Joi.valid(null)
+          )
+          .optional(),
       }),
       Joi.string().custom(parseJSON)
     )
-    .required(),
+    .optional(),
 
   /* ------------------------------- Rent -------------------------------- */
 
@@ -181,51 +215,19 @@ export const createHostelSchema = Joi.object({
 
   /* ---------------------------- Amenities ------------------------------- */
 
-  in_room_amenities: Joi.alternatives()
-    .try(
-      Joi.array().items(Joi.string().valid(...AMENITY_KEYS)),
-      Joi.string().custom(parseJSON)
-    )
-    .default([]),
+  in_room_amenities: amenityList,
 
-  washroom_amenities: Joi.alternatives()
-    .try(
-      Joi.array().items(Joi.string().valid(...AMENITY_KEYS)),
-      Joi.string().custom(parseJSON)
-    )
-    .default([]),
+  washroom_amenities: amenityList,
 
-  utilities: Joi.alternatives()
-    .try(
-      Joi.array().items(Joi.string().valid(...AMENITY_KEYS)),
-      Joi.string().custom(parseJSON)
-    )
-    .default([]),
+  utilities: amenityList,
 
-  cleaning: Joi.alternatives()
-    .try(
-      Joi.array().items(Joi.string().valid(...AMENITY_KEYS)),
-      Joi.string().custom(parseJSON)
-    )
-    .default([]),
+  cleaning: amenityList,
 
-  building_amenities: Joi.alternatives()
-    .try(
-      Joi.array().items(Joi.string().valid(...AMENITY_KEYS)),
-      Joi.string().custom(parseJSON)
-    )
-    .default([]),
+  building_amenities: amenityList,
 
-  common_amenities: Joi.alternatives()
-    .try(
-      Joi.array().items(Joi.string().valid(...AMENITY_KEYS)),
-      Joi.string().custom(parseJSON)
-    )
-    .default([]),
+  common_amenities: amenityList,
 
-  recreation: Joi.array()
-    .items(Joi.string().valid(...AMENITY_KEYS))
-    .default([]),
+  recreation: amenityList,
 
   /* ----------------------------- Laundry -------------------------------- */
 
@@ -283,7 +285,7 @@ export const createHostelSchema = Joi.object({
   building_details: Joi.alternatives().try(
     Joi.object({
       building_age_years: joiNumber.min(0).default(0),
-      flooring_type: Joi.string().valid("tiles","marble","granite","mosaic").default("tiles"),
+      flooring_type: Joi.string().valid("tiles","marble","granite","mosaic","plaster").default("tiles"),
       number_of_floors: joiNumber.min(1).default(1),
     }),
     Joi.string().custom(parseJSON)
@@ -319,6 +321,8 @@ export const createHostelSchema = Joi.object({
       gender: Joi.string().valid("male","female","other").allow("").empty(""),
       age: Joi.string().trim().allow("").empty(""),
       contact_number: Joi.string().trim().allow("").empty(""),
+      alternative_contact: Joi.string().trim().allow("").empty(""),
+      additional_contacts: Joi.array().items(Joi.string().trim()).default([]),
       email: Joi.string().trim().email().allow("").empty(""),
     }),
     Joi.string().custom(parseJSON)
@@ -331,7 +335,19 @@ export const createHostelSchema = Joi.object({
       alternative_phone: Joi.string().trim().allow("").empty(""),
       additional_phones: Joi.array().items(Joi.string().trim()).default([]),
       email: Joi.string().trim().email().allow("").empty(""),
-      warden_name: Joi.string().trim().allow("").empty(""),
+      owner_name: Joi.string().trim().allow("").empty(""),
+      owner_age: Joi.string().trim().allow("").empty(""),
+      owner_gender: Joi.string().valid("male","female","other").allow("").empty(""),
+    }),
+    Joi.string().custom(parseJSON)
+  ).default({}),
+
+  /* --------------------------- Social Media ------------------------- */
+  social_media: Joi.alternatives().try(
+    Joi.object({
+      youtube: Joi.string().uri({ scheme: ['http', 'https'] }).allow("").empty("").default(""),
+      instagram: Joi.string().uri({ scheme: ['http', 'https'] }).allow("").empty("").default(""),
+      facebook: Joi.string().uri({ scheme: ['http', 'https'] }).allow("").empty("").default(""),
     }),
     Joi.string().custom(parseJSON)
   ).default({}),
