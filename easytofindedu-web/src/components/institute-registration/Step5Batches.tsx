@@ -13,7 +13,6 @@ interface Batch {
   classDuration: string;
   classesPerWeek: string;
   batchSize: string;
-  seatsAvailable: string;
   scheduleType: string;
   timeSlot: string;
   mode: string;
@@ -54,7 +53,6 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
     classDuration: '',
     classesPerWeek: '',
     batchSize: '',
-    seatsAvailable: '',
     scheduleType: '',
     timeSlot: '',
     mode: '',
@@ -83,7 +81,6 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
       classDuration: '',
       classesPerWeek: '',
       batchSize: '',
-      seatsAvailable: '',
       scheduleType: '',
       timeSlot: '',
       mode: '',
@@ -213,7 +210,7 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
             type="button"
             onClick={handleNext}
             disabled={loading}
-            className="px-8 py-3 bg-gold-600 text-night-950 rounded-lg font-medium hover:bg-gold-500 transition-colors disabled:opacity-50"
+            className="px-8 py-3 bg-gold-600 text-night-900 rounded-lg font-medium hover:bg-gold-500 transition-colors disabled:opacity-50"
           >
             Skip & Continue
           </button>
@@ -466,20 +463,6 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Seats Available
-              </label>
-              <input
-                type="number"
-                value={formData.seatsAvailable}
-                onChange={(e) => setFormData({ ...formData, seatsAvailable: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Available seats"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Schedule Type
               </label>
               <select
@@ -596,7 +579,7 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
               type="button"
               onClick={handleNext}
               disabled={loading}
-              className="px-8 py-3 bg-gold-600 text-night-950 rounded-lg font-medium hover:bg-gold-500 transition-colors disabled:opacity-50"
+              className="px-8 py-3 bg-gold-600 text-night-900 rounded-lg font-medium hover:bg-gold-500 transition-colors disabled:opacity-50"
             >
               {loading ? 'Saving...' : 'Save & Continue'}
             </button>

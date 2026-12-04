@@ -17,24 +17,59 @@ const trainerSchema = new mongoose.Schema({
 const courseSchema = new mongoose.Schema({
   id: String,
   courseName: String,
+  // Accept both shapes so older drafts that wrote `name` still load.
+  name: String,
   courseCode: String,
+  // Free-form category — either a value from the predefined list
+  // (Engineering, Medical, etc.) or a custom string the owner typed.
+  // Never reduced to the literal "Other".
   category: String,
   duration: String,
   durationType: String,
   mode: String,
   level: String,
   eligibility: String,
+  // Total fees for the course, kept as a string so the owner can
+  // type / edit without losing the value during partial input.
+  totalFees: String,
+  seats: String,
   syllabus: String,
   description: String,
   certificationAvailable: Boolean,
   certificateAuthority: String,
   trialAvailable: Boolean,
   practicalTraining: Boolean,
+  // Min/Max age fields were removed from the UI; they remain here
+  // (Mixed) as read-only legacy fields so older drafts still load.
+  // They are no longer required, validated, or displayed.
+  minAge: mongoose.Schema.Types.Mixed,
+  maxAge: mongoose.Schema.Types.Mixed,
   entranceExamRequired: Boolean,
   entranceExamName: String,
   outcomes: String,
-  skills: String
-}, { _id: false });
+  skills: String,
+  // Per-course fee structure. Different courses at the same institute
+  // can have different fees, so each course carries its own breakdown
+  // (registration / admission / course / monthly / quarterly /
+  // material / kit / exam / certification / other / total) plus an
+  // explicit feeIncludesGst boolean. Older drafts stored these on
+  // step9Fees; we still read that for backward compat (see the
+  // transform) but new entries land here.
+  fees: {
+    registrationFee: String,
+    admissionFee: String,
+    courseFee: String,
+    monthlyFee: String,
+    quarterlyFee: String,
+    materialFee: String,
+    kitFee: String,
+    examFee: String,
+    certificationFee: String,
+    otherCharges: String,
+    totalPayableAmount: String,
+    feeIncludesGst: { type: Boolean, default: false }
+  }
+}, { _id: false, strict: false });
 
 const batchSchema = new mongoose.Schema({
   id: String,
@@ -70,6 +105,41 @@ const resultSchema = new mongoose.Schema({
   supportingDocFile: String,
   supportingDocPreview: String
 }, { _id: false });
+
+// Step 6: Learning Experience.
+//
+// `strict: false` matters here: the owner can add a custom option to any
+// group, and the flag for it is stored flat under its own key. With the
+// default strict mode Mongoose silently drops those unknown keys, so a
+// ticked custom option would never reach the transform.
+const learningExperienceSchema = new mongoose.Schema({
+  liveClasses: Boolean,
+  recordedClasses: Boolean,
+  practicalTraining: Boolean,
+  liveProjects: Boolean,
+  assignments: Boolean,
+  tests: Boolean,
+  mockTests: Boolean,
+  doubtSessions: Boolean,
+  personalMentorship: Boolean,
+  oneToOneClasses: Boolean,
+  studyMaterial: Boolean,
+  workshops: Boolean,
+  events: Boolean,
+  competitions: Boolean,
+  performanceOpportunities: Boolean,
+  communityAccess: Boolean,
+  learningPlatform: Boolean,
+  mobileApp: Boolean,
+  webPortal: Boolean,
+  onlineTests: Boolean,
+  whatsappSupport: Boolean,
+  technicalSupport: Boolean,
+  // Custom options the owner added to a learning-experience group.
+  // Each entry is { group, key, label }; the flag for it is stored
+  // flat on step6LearningExperience under the same `key`.
+  customFeatures: [mongoose.Schema.Types.Mixed]
+}, { _id: false, strict: false });
 
 const instituteDraftSchema = new mongoose.Schema({
   owner: {
@@ -108,6 +178,9 @@ const instituteDraftSchema = new mongoose.Schema({
   // Step 1: Institute Information
   step1InstituteInfo: {
     instituteName: String,
+    // Multiple institute types. Older drafts stored a single string;
+    // an array path still reads that value back as a one-element array.
+    instituteType: [String],
     establishedYear: Number,
     registrationNumber: String,
     logoFile: String,
@@ -115,6 +188,11 @@ const instituteDraftSchema = new mongoose.Schema({
     coverImageFile: String,
     coverImagePreview: String,
     about: String,
+    // Owner of the institute, plus optional co-owners / partners.
+    ownerName: String,
+    additionalOwners: [mongoose.Schema.Types.Mixed],
+    // Branches. Only the details that differ from the main institute.
+    branches: [mongoose.Schema.Types.Mixed],
     totalBranches: Number,
     totalStudents: Number,
     websiteUrl: String,
@@ -139,6 +217,12 @@ const instituteDraftSchema = new mongoose.Schema({
     landmark: String,
     pincode: String,
     googleMapsLink: String,
+    // Lat / long are OPTIONAL — owners can complete registration
+    // without picking a map location. Stored as strings so an empty
+    // value remains distinguishable from 0 / 0 (which is not the
+    // same as "no map selection").
+    latitude: String,
+    longitude: String,
     phone: String,
     alternatePhone: String,
     email: String,
@@ -156,34 +240,13 @@ const instituteDraftSchema = new mongoose.Schema({
   },
 
   // Step 6: Learning Experience
-  step6LearningExperience: {
-    liveClasses: Boolean,
-    recordedClasses: Boolean,
-    practicalTraining: Boolean,
-    liveProjects: Boolean,
-    assignments: Boolean,
-    tests: Boolean,
-    mockTests: Boolean,
-    doubtSessions: Boolean,
-    personalMentorship: Boolean,
-    oneToOneClasses: Boolean,
-    studyMaterial: Boolean,
-    workshops: Boolean,
-    events: Boolean,
-    competitions: Boolean,
-    performanceOpportunities: Boolean,
-    communityAccess: Boolean,
-    learningPlatform: Boolean,
-    mobileApp: Boolean,
-    webPortal: Boolean,
-    onlineTests: Boolean,
-    whatsappSupport: Boolean,
-    technicalSupport: Boolean
-  },
+  step6LearningExperience: learningExperienceSchema,
 
   // Step 7: Facilities
   step7Facilities: {
     facilities: [String],
+    // Safety & security measures the institute has in place.
+    safetySecurity: [String],
     otherFacilities: String
   },
 
@@ -211,6 +274,11 @@ const instituteDraftSchema = new mongoose.Schema({
     certificationFee: String,
     otherCharges: String,
     totalPayableAmount: String,
+    // Whether the listed fee amount already includes GST. Boolean so the
+    // UI and downstream consumers can render "incl. GST" / "+ GST"
+    // unambiguously without inferring from the amount. Older drafts
+    // pre-dating this field simply have it as undefined.
+    feeIncludesGst: { type: Boolean, default: false },
     scholarshipAvailable: Boolean,
     scholarshipDetails: String,
     installmentAvailable: Boolean,

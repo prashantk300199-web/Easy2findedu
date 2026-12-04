@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Plus, Edit2, Trash2, BookOpen, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, BookOpen, X, Copy } from 'lucide-react';
 
 interface Course {
   id: string;
@@ -12,14 +12,12 @@ interface Course {
   // Helper field used to keep the dropdown's "Other" sentinel separate
   // from a custom string. Not persisted.
   categoryIsCustom?: boolean;
-  level: string;
   duration: string;
   mode: string;
   eligibility: string;
   // Legacy single-fee shortcut (still supported on read). New edits
   // land in `fees.totalPayableAmount` instead.
   totalFees: string;
-  seats: string;
   description: string;
   certificationAvailable: boolean;
   certificateAuthority: string;
@@ -58,7 +56,6 @@ interface Step4Props {
 }
 
 const COURSE_MODES = ['Online', 'Offline', 'Hybrid'];
-const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Professional', 'Other'];
 
 // Source-of-truth list of supported course categories. The order is
 // meaningful: "Other" is always last so it's the obvious fallback.
@@ -89,12 +86,10 @@ const emptyCourse: Omit<Course, 'id'> = {
   name: '',
   category: '',
   categoryIsCustom: false,
-  level: '',
   duration: '',
   mode: '',
   eligibility: '',
   totalFees: '',
-  seats: '',
   description: '',
   certificationAvailable: false,
   certificateAuthority: '',
@@ -220,14 +215,12 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
             name: c?.name || c?.courseName || '',
             category: value,
             categoryIsCustom: isCustom,
-            level: c?.level || '',
             duration: c?.duration || '',
             mode: c?.mode || '',
             eligibility: c?.eligibility || '',
             totalFees:
               c?.totalFees ||
               (c?.fees?.totalPayableAmount ? String(c.fees.totalPayableAmount) : ''),
-            seats: c?.seats || '',
             description: c?.description || '',
             certificationAvailable: !!c?.certificationAvailable,
             certificateAuthority: c?.certificateAuthority || '',
@@ -258,12 +251,10 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
             name: c?.name || c?.courseName || '',
             category: value,
             categoryIsCustom: isCustom,
-            level: c?.level || '',
             duration: c?.duration || '',
             mode: c?.mode || '',
             eligibility: c?.eligibility || '',
             totalFees: c?.totalFees || '',
-            seats: c?.seats || '',
             description: c?.description || '',
             certificationAvailable: !!c?.certificationAvailable,
             certificateAuthority: c?.certificateAuthority || '',
@@ -357,12 +348,10 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
       name: course.name,
       category: course.category,
       categoryIsCustom: course.categoryIsCustom,
-      level: course.level,
       duration: course.duration,
       mode: course.mode,
       eligibility: course.eligibility,
       totalFees: course.totalFees,
-      seats: course.seats,
       description: course.description,
       certificationAvailable: course.certificationAvailable,
       certificateAuthority: course.certificateAuthority,
@@ -376,6 +365,42 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
       // doesn't accidentally re-pull the institute-level legacy block.
       fees: { ...emptyFees, ...(course.fees || {}) }
     });
+    setErrors({});
+  };
+
+  /**
+   * Starts a new course from the settings of the course added just before
+   * it. Branches of the same institute usually run the same kind of
+   * program, so the mode, certification, fee structure and the rest are
+   * almost always identical - copying them means the owner only has to
+   * type the name (and anything that actually differs).
+   *
+   * The name is deliberately left blank: a copy of the name would be
+   * wrong for a different branch.
+   */
+  const handleCopyFromPrevious = () => {
+    const previous = courses[courses.length - 1];
+    if (!previous) return;
+    setCurrentCourse({
+      ...emptyCourse,
+      category: previous.category,
+      categoryIsCustom: previous.categoryIsCustom,
+      duration: previous.duration,
+      mode: previous.mode,
+      eligibility: previous.eligibility,
+      description: previous.description,
+      certificationAvailable: previous.certificationAvailable,
+      certificateAuthority: previous.certificateAuthority,
+      trialAvailable: previous.trialAvailable,
+      practicalTraining: previous.practicalTraining,
+      outcomes: previous.outcomes,
+      skills: previous.skills,
+      entranceExamRequired: previous.entranceExamRequired,
+      entranceExamName: previous.entranceExamName,
+      fees: { ...emptyFees, ...(previous.fees || {}) }
+    });
+    setIsAdding(true);
+    setEditingIndex(null);
     setErrors({});
   };
 
@@ -430,14 +455,12 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
       courseName: c.name,
       name: c.name,
       category: (c.category || '').trim(),
-      level: c.level,
       duration: c.duration,
       mode: c.mode,
       eligibility: c.eligibility,
       // Keep `totalFees` on the top level for legacy readers; the new
       // canonical copy lives on `fees.totalPayableAmount`.
       totalFees: fees.totalPayableAmount || c.totalFees,
-      seats: c.seats,
       description: c.description,
       certificationAvailable: c.certificationAvailable,
       certificateAuthority: c.certificateAuthority,
@@ -508,7 +531,6 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
                             </span>
                           )}
                           {course.mode && <span className="bg-gold-900/30 text-gold-400 px-3 py-1.5 rounded border border-gold-500/30">📍 {course.mode}</span>}
-                          {course.level && <span className="bg-purple-900/30 text-purple-400 px-3 py-1.5 rounded border border-purple-500/30">📊 {course.level}</span>}
                           {course.duration && <span className="bg-green-900/30 text-green-400 px-3 py-1.5 rounded border border-green-500/30">⏱️ {course.duration}</span>}
                           {course.fees?.totalPayableAmount && (
                             <span className="bg-yellow-900/30 text-yellow-400 px-3 py-1.5 rounded border border-yellow-500/30">
@@ -550,6 +572,19 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
                 <Plus size={20} />
                 Add Another Course
               </button>
+
+              {/* Branches of one institute usually run the same programs, so
+                  the last course's settings can be reused instead of being
+                  typed out again for each new branch. */}
+              {courses.length > 0 && (
+                <button
+                  onClick={handleCopyFromPrevious}
+                  className="w-full py-3 border border-gold-500/30 rounded-lg hover:bg-gold-500/10 text-gold-400 text-sm font-medium inline-flex items-center justify-center gap-2 transition-all"
+                >
+                  <Copy size={16} />
+                  Add Course Using Last Course's Details
+                </button>
+              )}
             </>
           )}
         </div>
@@ -586,8 +621,8 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
               {errors.name && <p className="text-red-400 text-sm mt-1">{errors.name}</p>}
             </div>
 
-            {/* Course Category, Level, Duration */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Course Category, Duration */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-cream-100 mb-2">Course Category</label>
                 <select
@@ -613,21 +648,6 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
                 <p className="text-xs text-cream-100/40 mt-1">
                   Pick a standard category or "Other" to add your own.
                 </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-cream-100 mb-2">Level</label>
-                <select
-                  name="level"
-                  value={currentCourse.level}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-night-900 border border-night-700 rounded-lg text-cream-100 focus:ring-2 focus:ring-gold-500 transition-all"
-                >
-                  <option value="">Select Level</option>
-                  {LEVELS.map(level => (
-                    <option key={level} value={level}>{level}</option>
-                  ))}
-                </select>
               </div>
 
               <div>
@@ -679,19 +699,6 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
               />
             </div>
 
-            {/* Seats (Total Fees moved into the per-course fees block below) */}
-            <div>
-              <label className="block text-sm font-semibold text-cream-100 mb-2">Number of Seats</label>
-              <input
-                type="text"
-                name="seats"
-                value={currentCourse.seats}
-                onChange={handleChange}
-                placeholder="E.g., 50"
-                className="w-full px-4 py-3 bg-night-900 border border-night-700 rounded-lg text-cream-100 placeholder:text-cream-100/40 focus:ring-2 focus:ring-gold-500 transition-all"
-              />
-            </div>
-
             {/* Per-course Fee Structure + GST */}
             <div className="bg-night-900/50 border border-night-700 rounded-lg p-5 space-y-4">
               <div>
@@ -707,7 +714,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {([
-                  ['registrationFee', 'Registration Fee (₹)'],
+                  ['registrationFee', 'Booking Amount (₹)'],
                   ['admissionFee', 'Admission Fee (₹)'],
                   ['courseFee', 'Course Fee (₹)'],
                   ['monthlyFee', 'Monthly Fee (₹)'],

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { fetchInstitute } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
-import { facilityList, imageUrl, placeLine } from '../lib/format';
+import { facilityList, imageUrl, learningFeatureList, placeLine } from '../lib/format';
 import { ErrorNote, Overline, Section, Spinner } from '../components/primitives';
 import { LineReveal, Reveal } from '../components/motion';
 import { Figure } from '../components/Figure';
@@ -75,6 +75,12 @@ export function InstituteDetailPage() {
     { label: 'Grievance system', text: transparency.grievanceSystem },
     { label: 'Code of conduct', text: transparency.codeOfConduct },
   ].filter((p) => p.text && p.text.trim());
+
+  // Learning-experience features the owner ticked. The predefined ones are
+  // stored under a known key with a fixed label; any other key belongs to
+  // a custom option the owner added, whose label lives in
+  // `customLearningFeatures`.
+  const learningFeatures = learningFeatureList(institute);
 
   // GST label priority:
   //   1. Explicit per-course `courseFees[].feeIncludesGst` values.
@@ -186,7 +192,7 @@ export function InstituteDetailPage() {
                         </div>
                         {(fee.registrationFee || fee.admissionFee || fee.courseFee || fee.monthlyFee || fee.quarterlyFee || fee.materialFee || fee.kitFee || fee.examFee || fee.certificationFee || fee.otherCharges) ? (
                           <ul className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 text-xs text-ink-500">
-                            {fee.registrationFee ? <li>Registration: ₹{fee.registrationFee}</li> : null}
+                            {fee.registrationFee ? <li>Booking Amount: ₹{fee.registrationFee}</li> : null}
                             {fee.admissionFee ? <li>Admission: ₹{fee.admissionFee}</li> : null}
                             {fee.courseFee ? <li>Course: ₹{fee.courseFee}</li> : null}
                             {fee.monthlyFee ? <li>Monthly: ₹{fee.monthlyFee}</li> : null}
@@ -217,12 +223,53 @@ export function InstituteDetailPage() {
                 </ul>
               </Reveal>
             )}
+
+            {institute.safetySecurity && institute.safetySecurity.length > 0 && (
+              <Reveal className="mt-16">
+                <Overline>Safety &amp; Security</Overline>
+                <ul className="mt-6 grid grid-cols-2 gap-x-8 sm:grid-cols-3">
+                  {institute.safetySecurity.map((measure) => (
+                    <li key={measure} className="border-t border-cream-300 py-3 text-sm text-ink-600">
+                      {measure}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            )}
+
+            {learningFeatures.length > 0 && (
+              <Reveal className="mt-16">
+                <Overline>Learning Experience</Overline>
+                <ul className="mt-6 grid grid-cols-2 gap-x-8 sm:grid-cols-3">
+                  {learningFeatures.map((feature) => (
+                    <li key={feature} className="border-t border-cream-300 py-3 text-sm text-ink-600">
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            )}
           </div>
 
           <aside>
             <Overline>Details</Overline>
             <dl className="mt-6">
               <Spec label="Category" value={institute.category} />
+              {institute.instituteTypes && institute.instituteTypes.length > 0 && (
+                <div className="border-t border-cream-300 py-5">
+                  <dt className="overline">Institute type</dt>
+                  <dd className="mt-2 flex flex-wrap gap-1.5">
+                    {institute.instituteTypes.map((type) => (
+                      <span
+                        key={type}
+                        className="inline-block bg-gold-100 text-night-900 border border-gold-500/40 rounded-full px-3 py-1 text-xs font-medium"
+                      >
+                        {type}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )}
               {institute.subcategories && institute.subcategories.length > 0 && (
                 <div className="border-t border-cream-300 py-5">
                   <dt className="overline">Target examinations / programs</dt>
@@ -239,6 +286,20 @@ export function InstituteDetailPage() {
                 </div>
               )}
               <Spec label="Director" value={institute.directorName} />
+              <Spec label="Owner" value={institute.ownerName} />
+              {institute.additionalOwners && institute.additionalOwners.length > 0 && (
+                <div className="border-t border-cream-300 py-5">
+                  <dt className="overline">Co-owners / partners</dt>
+                  <dd className="mt-2 space-y-1">
+                    {institute.additionalOwners.map((owner, i) => (
+                      <p key={i} className="text-sm text-ink-600">
+                        {owner.name}
+                        {owner.designation ? ` — ${owner.designation}` : ''}
+                      </p>
+                    ))}
+                  </dd>
+                </div>
+              )}
               <Spec label="Branches" value={institute.totalBranches} />
               <Spec label="Student–faculty ratio" value={academic?.studentFacultyRatio} />
               <Spec label="Teaching methodology" value={academic?.teachingMethodology} />
@@ -246,6 +307,29 @@ export function InstituteDetailPage() {
               <Spec label="Address" value={institute.location?.fullAddress} />
               <Spec label="Landmark" value={institute.location?.landmark} />
             </dl>
+
+            {institute.branches && institute.branches.length > 0 && (
+              <div className="mt-10">
+                <Overline>Branches</Overline>
+                <dl className="mt-6">
+                  {institute.branches.map((branch, i) => (
+                    <div key={i} className="border-t border-cream-300 py-5">
+                      <dt className="font-display text-lg text-ink">{branch.branchName}</dt>
+                      <dd className="mt-2 text-sm text-ink-600 space-y-1">
+                        {branch.address && <p>{branch.address}</p>}
+                        {(branch.city || branch.area) && (
+                          <p>
+                            {[branch.area, branch.city].filter(Boolean).join(', ')}
+                          </p>
+                        )}
+                        {branch.contactPhone && <p>{branch.contactPhone}</p>}
+                        {branch.contactEmail && <p>{branch.contactEmail}</p>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
 
             {institute.websiteUrl && (
               <a

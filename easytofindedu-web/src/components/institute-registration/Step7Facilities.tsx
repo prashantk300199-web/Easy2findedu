@@ -67,8 +67,32 @@ const CATEGORY_SPECIFIC_FACILITIES = {
   ]
 };
 
+/**
+ * Safety and security measures the institute has in place. Stored as a
+ * list of the ones the owner picked, so the public page and the admin
+ * panel can show exactly what is on record.
+ */
+const SAFETY_SECURITY_OPTIONS = [
+  'CCTV Surveillance',
+  'Biometric Attendance',
+  'Security Guard',
+  'Fire Extinguisher',
+  'First Aid Kit',
+  'Emergency Exit',
+  'Fire & Evacuation Drill',
+  'Visitor Management',
+  'Anti-Discrimination Policy',
+  'Female Safety Desk',
+  'Secure Student Storage',
+  'Perimeter Boundary',
+  'Night Watchman',
+  'Medical Room',
+  'Student Counselling Room'
+];
+
 export default function Step5Facilities({ data, onNext, onBack, onSaveDraft, loading }: Step5Props) {
   const [selectedFacilities, setSelectedFacilities] = useState<string[]>(data?.facilities || []);
+  const [selectedSafety, setSelectedSafety] = useState<string[]>(data?.safetySecurity || []);
   const [showOther, setShowOther] = useState(data?.otherFacilities ? true : false);
   const [otherFacilities, setOtherFacilities] = useState(data?.otherFacilities || '');
 
@@ -82,6 +106,16 @@ export default function Step5Facilities({ data, onNext, onBack, onSaveDraft, loa
     });
   };
 
+  const toggleSafety = (measure: string) => {
+    setSelectedSafety(prev => {
+      if (prev.includes(measure)) {
+        return prev.filter(m => m !== measure);
+      } else {
+        return [...prev, measure];
+      }
+    });
+  };
+
   const toggleOther = () => {
     setShowOther(prev => !prev);
     if (showOther) {
@@ -89,19 +123,19 @@ export default function Step5Facilities({ data, onNext, onBack, onSaveDraft, loa
     }
   };
 
+  const buildPayload = () => ({
+    facilities: selectedFacilities,
+    safetySecurity: selectedSafety,
+    otherFacilities: showOther ? otherFacilities : ''
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onNext({
-      facilities: selectedFacilities,
-      otherFacilities: showOther ? otherFacilities : ''
-    });
+    onNext(buildPayload());
   };
 
   const handleSave = () => {
-    onSaveDraft({
-      facilities: selectedFacilities,
-      otherFacilities: showOther ? otherFacilities : ''
-    });
+    onSaveDraft(buildPayload());
   };
 
   const renderFacilityCheckbox = (facility: string) => {
@@ -170,6 +204,46 @@ export default function Step5Facilities({ data, onNext, onBack, onSaveDraft, loa
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Safety & Security */}
+        <div className="border-t border-night-700 pt-8">
+          <h3 className="text-xl font-semibold text-cream-100 mb-4">Safety &amp; Security</h3>
+          <p className="text-sm text-cream-100/50 mb-4">
+            Select the safety and security measures in place at your institute. Parents and
+            students see these on your listing.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {SAFETY_SECURITY_OPTIONS.map((measure) => {
+              const isSelected = selectedSafety.includes(measure);
+              return (
+                <label
+                  key={measure}
+                  className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
+                    isSelected
+                      ? 'border-gold-500 bg-gold-900/20 shadow-goldGlow'
+                      : 'border-night-700 bg-night-900 hover:border-gold-500/30'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleSafety(measure)}
+                    className="hidden"
+                  />
+                  {isSelected ? (
+                    <CheckSquare className="text-gold-400 mr-3 flex-shrink-0" size={20} />
+                  ) : (
+                    <Square className="text-cream-100/40 mr-3 flex-shrink-0" size={20} />
+                  )}
+                  <span className={`text-sm ${isSelected ? 'font-semibold text-gold-400' : 'text-cream-100'}`}>
+                    {measure}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
         </div>
 
         {/* Other Facilities */}

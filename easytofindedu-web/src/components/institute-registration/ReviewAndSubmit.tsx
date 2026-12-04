@@ -241,9 +241,36 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
         {/* Step 1: Institute Information */}
         <SectionCard step={1} title="Institute Information" icon={BookOpen}>
           <InfoRow label="Institute Name" value={formData.step1?.instituteName} />
+          <InfoRow
+            label="Institute Type"
+            value={
+              Array.isArray(formData.step1?.instituteType)
+                ? formData.step1.instituteType.join(', ')
+                : formData.step1?.instituteType
+            }
+          />
+          <InfoRow label="Owner" value={formData.step1?.ownerName} />
+          {formData.step1?.additionalOwners?.length > 0 && (
+            <InfoRow
+              label="Co-owners / Partners"
+              value={formData.step1.additionalOwners
+                .filter((o: any) => o?.name)
+                .map((o: any) => o.name)
+                .join(', ')}
+            />
+          )}
           <InfoRow label="Established Year" value={formData.step1?.establishedYear} />
           <InfoRow label="Registration Number" value={formData.step1?.registrationNumber} />
           <InfoRow label="Total Branches" value={formData.step1?.totalBranches} />
+          {formData.step1?.branches?.length > 0 && (
+            <InfoRow
+              label="Branch Details"
+              value={formData.step1.branches
+                .map((b: any) => b?.branchName)
+                .filter(Boolean)
+                .join(', ')}
+            />
+          )}
           <InfoRow label="Total Students" value={formData.step1?.totalStudents} />
           <InfoRow label="Website" value={formData.step1?.websiteUrl} />
           {formData.step1?.about && (
@@ -307,7 +334,6 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
                     <InfoRow label="Category" value={course.category} />
                     <InfoRow label="Duration" value={`${course.duration} ${course.durationType}`} />
                     <InfoRow label="Mode" value={course.mode} />
-                    <InfoRow label="Level" value={course.level} />
                   </div>
                 </div>
               ))}
@@ -329,7 +355,6 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
                     <InfoRow label="Start Date" value={batch.startDate} />
                     <InfoRow label="Schedule" value={batch.scheduleType} />
                     <InfoRow label="Timing" value={batch.classTiming} />
-                    <InfoRow label="Seats Available" value={batch.seatsAvailable} />
                     <InfoRow label="Mode" value={batch.mode} />
                   </div>
                 </div>

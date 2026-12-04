@@ -44,6 +44,27 @@ export interface Institute {
   totalBranches?: number;
   about?: string;
   avgFacultyExperience?: number;
+  // Institute type(s) — the owner can pick more than one and can add a
+  // free-form type.
+  instituteTypes?: string[];
+  // Owner of the institute, plus any co-owners / partners.
+  ownerName?: string;
+  additionalOwners?: { name?: string; designation?: string; phone?: string }[];
+  // Branches of the institute. Only branch-specific details live here.
+  branches?: {
+    branchName?: string;
+    address?: string;
+    city?: string;
+    area?: string;
+    contactPhone?: string;
+    contactEmail?: string;
+  }[];
+  // Safety & security measures the institute has in place.
+  safetySecurity?: string[];
+  // Learning-experience features the owner ticked, plus the labels of
+  // any custom options they added to a group.
+  learningExperience?: Record<string, boolean>;
+  customLearningFeatures?: { group?: string; key?: string; label?: string }[];
   location?: {
     state?: string;
     city?: NamedRef | string;

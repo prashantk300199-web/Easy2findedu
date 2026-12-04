@@ -63,6 +63,55 @@ export function facilityList(institute: Institute): string[] {
     .map(([key]) => FACILITY_LABELS[key]);
 }
 
+/**
+ * Labels for the predefined learning-experience features (step 6 of the
+ * registration flow). Any feature key that is not in this map belongs to a
+ * custom option the owner added — its label comes from
+ * `customLearningFeatures` instead.
+ */
+export const LEARNING_FEATURE_LABELS: Record<string, string> = {
+  liveClasses: 'Live Classes',
+  recordedClasses: 'Recorded Classes',
+  practicalTraining: 'Practical Training',
+  liveProjects: 'Live Projects',
+  assignments: 'Assignments',
+  tests: 'Tests',
+  mockTests: 'Mock Tests',
+  doubtSessions: 'Doubt Sessions',
+  personalMentorship: 'Personal Mentorship',
+  oneToOneClasses: '1-to-1 Classes',
+  studyMaterial: 'Study Material',
+  workshops: 'Workshops',
+  events: 'Events',
+  competitions: 'Competitions',
+  performanceOpportunities: 'Performance Opportunities',
+  communityAccess: 'Community Access',
+  learningPlatform: 'Learning Platform',
+  mobileApp: 'Mobile App',
+  webPortal: 'Web Portal',
+  onlineTests: 'Online Tests',
+  whatsappSupport: 'WhatsApp Support',
+  technicalSupport: 'Technical Support',
+};
+
+/**
+ * The learning-experience features an institute offers, as readable
+ * labels. Custom options the owner added are labelled from
+ * `customLearningFeatures`.
+ */
+export function learningFeatureList(institute: Institute): string[] {
+  const flags = institute.learningExperience ?? {};
+  const custom = new Map(
+    (institute.customLearningFeatures ?? [])
+      .filter((c) => c && c.key)
+      .map((c) => [c.key as string, c.label || (c.key as string)])
+  );
+  return Object.entries(flags)
+    .filter(([, value]) => value === true)
+    .map(([key]) => custom.get(key) ?? LEARNING_FEATURE_LABELS[key] ?? key)
+    .filter(Boolean);
+}
+
 export function initials(name: string): string {
   return name
     .replace(/[^a-zA-Z ]/g, '')

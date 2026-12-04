@@ -68,6 +68,36 @@ const STEP_LABELS = [
   'Verification',
 ];
 
+/**
+ * Labels for the predefined learning-experience features. A feature key
+ * that is not in this map belongs to a custom option the owner added —
+ * its label comes from the application's `customFeatures` list.
+ */
+const LEARNING_FEATURE_LABELS: Record<string, string> = {
+  liveClasses: 'Live Classes',
+  recordedClasses: 'Recorded Classes',
+  practicalTraining: 'Practical Training',
+  liveProjects: 'Live Projects',
+  assignments: 'Assignments',
+  tests: 'Tests',
+  mockTests: 'Mock Tests',
+  doubtSessions: 'Doubt Sessions',
+  personalMentorship: 'Personal Mentorship',
+  oneToOneClasses: '1-to-1 Classes',
+  studyMaterial: 'Study Material',
+  workshops: 'Workshops',
+  events: 'Events',
+  competitions: 'Competitions',
+  performanceOpportunities: 'Performance Opportunities',
+  communityAccess: 'Community Access',
+  learningPlatform: 'Learning Platform',
+  mobileApp: 'Mobile App',
+  webPortal: 'Web Portal',
+  onlineTests: 'Online Tests',
+  whatsappSupport: 'WhatsApp Support',
+  technicalSupport: 'Technical Support',
+};
+
 /* ============================================================
  * Hostel enums (mirror src/constants/amenities.js + src/models/Hostel.js)
  * ============================================================ */
@@ -1396,6 +1426,10 @@ function InstituteReviewView({
             <DataGrid
               items={[
                 ['Institute name', app.step1InstituteInfo?.instituteName],
+                ['Institute type', Array.isArray(app.step1InstituteInfo?.instituteType)
+                  ? app.step1InstituteInfo.instituteType.join(', ')
+                  : app.step1InstituteInfo?.instituteType],
+                ['Owner', app.step1InstituteInfo?.ownerName],
                 ['Established', app.step1InstituteInfo?.establishedYear],
                 ['Registration #', app.step1InstituteInfo?.registrationNumber],
                 ['Website', app.step1InstituteInfo?.websiteUrl, 'link'],
@@ -1404,6 +1438,35 @@ function InstituteReviewView({
                 ['About', app.step1InstituteInfo?.about],
               ]}
             />
+            {Array.isArray(app.step1InstituteInfo?.additionalOwners) && app.step1InstituteInfo.additionalOwners.length > 0 && (
+              <div className="mt-4">
+                <p className="overline text-cream-100/40 mb-2">Co-owners / Partners</p>
+                <div className="space-y-1 text-sm">
+                  {app.step1InstituteInfo.additionalOwners.map((owner: any, i: number) => (
+                    <p key={i} className="text-cream-100/80">
+                      {owner?.name || '—'}{owner?.designation ? ` — ${owner.designation}` : ''}{owner?.phone ? ` (${owner.phone})` : ''}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+            {Array.isArray(app.step1InstituteInfo?.branches) && app.step1InstituteInfo.branches.length > 0 && (
+              <div className="mt-4">
+                <p className="overline text-cream-100/40 mb-2">Branches</p>
+                <div className="space-y-2 text-sm">
+                  {app.step1InstituteInfo.branches.map((branch: any, i: number) => (
+                    <div key={i} className="text-cream-100/80">
+                      <span className="font-medium text-cream-100">{branch?.branchName || `Branch ${i + 1}`}</span>
+                      {branch?.address && <span> — {branch.address}</span>}
+                      {(branch?.area || branch?.city) && (
+                        <span> — {[branch.area, branch.city].filter(Boolean).join(', ')}</span>
+                      )}
+                      {branch?.contactPhone && <span> — {branch.contactPhone}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {app.step1InstituteInfo?.logoPreview && (
               <div className="mt-4">
                 <p className="overline text-cream-100/40 mb-2">Logo</p>
@@ -1508,10 +1571,9 @@ function InstituteReviewView({
                           <p className="text-cream-100">{c.courseName || `Course ${i + 1}`}</p>
                           <p className="text-xs text-cream-100/40 mt-1">
                             {c.category && `Category: ${c.category}`}
-                            {c.category && (c.duration || c.mode || c.level) && ' · '}
+                            {c.category && (c.duration || c.mode) && ' · '}
                             {c.duration && `${c.duration}`}
                             {c.mode && ` · ${c.mode}`}
-                            {c.level && ` · ${c.level}`}
                           </p>
                           {(total || f.registrationFee || f.admissionFee || f.courseFee || f.monthlyFee) ? (
                             <div className="mt-2 text-xs text-cream-100/60">
@@ -1524,7 +1586,7 @@ function InstituteReviewView({
                               {(f.registrationFee || f.admissionFee || f.courseFee || f.monthlyFee || f.quarterlyFee || f.materialFee || f.kitFee || f.examFee || f.certificationFee || f.otherCharges) ? (
                                 <p className="text-cream-100/50 mt-1">
                                   Breakdown: {[
-                                    f.registrationFee && `Reg ₹${f.registrationFee}`,
+                                    f.registrationFee && `Booking ₹${f.registrationFee}`,
                                     f.admissionFee && `Adm ₹${f.admissionFee}`,
                                     f.courseFee && `Course ₹${f.courseFee}`,
                                     f.monthlyFee && `Monthly ₹${f.monthlyFee}`,
@@ -1557,17 +1619,25 @@ function InstituteReviewView({
               </ApplicationStepSection>
 
               <ApplicationStepSection step={6} label={STEP_LABELS[5]}>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
-                  {Object.entries(app.step6LearningExperience || {}).slice(0, 12).map(([k, v]) => (
-                    v ? <div key={k} className="text-cream-100/70 capitalize">{k.replace(/([A-Z])/g, ' $1')}</div> : null
-                  ))}
-                </div>
+                <LearningExperienceView step6={app.step6LearningExperience} />
               </ApplicationStepSection>
 
               <ApplicationStepSection step={7} label={STEP_LABELS[6]}>
                 <p className="text-sm text-cream-100/80 break-words">
                   {Array.isArray(app.step7Facilities?.facilities) ? app.step7Facilities.facilities.join(', ') : '—'}
                 </p>
+                {Array.isArray(app.step7Facilities?.safetySecurity) && app.step7Facilities.safetySecurity.length > 0 && (
+                  <div className="mt-4">
+                    <p className="overline text-cream-100/40 mb-2">Safety &amp; Security</p>
+                    <div className="flex flex-wrap gap-2">
+                      {app.step7Facilities.safetySecurity.map((measure: string) => (
+                        <span key={measure} className="px-2.5 py-1 rounded-full text-xs bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                          {measure}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </ApplicationStepSection>
 
               <ApplicationStepSection step={8} label={STEP_LABELS[7]}>
@@ -1820,6 +1890,38 @@ function DataGrid({ items }: { items: Array<[string, any, 'link'?] | [string, an
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Renders the learning-experience features the applicant ticked.
+ *
+ * The owner can add a custom option to any group, and its flag is stored
+ * flat under its own key - so a key that is not one of the predefined
+ * ones is looked up in `customFeatures` for its label.
+ */
+function LearningExperienceView({ step6 }: { step6: any }) {
+  const flags = step6 || {};
+  const custom = new Map<string, string>(
+    (Array.isArray(flags.customFeatures) ? flags.customFeatures : [])
+      .filter((c: any) => c && c.key)
+      .map((c: any) => [c.key as string, (c.label || c.key) as string])
+  );
+
+  const selected: string[] = Object.entries(flags)
+    .filter(([key, value]) => key !== 'customFeatures' && value === true)
+    .map(([key]) => custom.get(key) || LEARNING_FEATURE_LABELS[key] || key.replace(/([A-Z])/g, ' $1'));
+
+  if (selected.length === 0) {
+    return <p className="text-sm text-cream-100/40">No learning features selected.</p>;
+  }
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+      {selected.map((label) => (
+        <div key={label} className="text-cream-100/70">{label}</div>
+      ))}
     </div>
   );
 }
