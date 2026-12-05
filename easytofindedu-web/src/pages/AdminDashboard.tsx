@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ContentAdminView } from './admin/ContentAdminView';
 import { ScholarshipsAdminView } from './admin/ScholarshipsAdminView';
 import {
   LayoutDashboard,
@@ -435,7 +436,7 @@ async function adminApi(
     credentials: 'include',
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers || {}),
     },
@@ -475,6 +476,11 @@ export function AdminDashboard() {
     }
     throw err;
   }, []);
+
+  const contentRequest = useCallback(
+    (path: string, init?: RequestInit) => adminApi(path, init).catch(requireLogin),
+    [requireLogin],
+  );
 
   if (!token || !profile) {
     return (
@@ -542,6 +548,8 @@ export function AdminDashboard() {
       {view === 'institute-owners' && <InstituteOwnersView onError={requireLogin} />}
       {view === 'students' && <StudentsView onError={requireLogin} />}
       {view === 'analytics' && <AnalyticsView onError={requireLogin} />}
+      {view === 'blogs' && <ContentAdminView key="blogs" kind="blogs" request={contentRequest} />}
+      {view === 'master-courses' && <ContentAdminView key="courses" kind="courses" request={contentRequest} />}
       {view === 'scholarships' && <ScholarshipsAdminView />}
     </Shell>
   );
@@ -560,6 +568,8 @@ type ViewKey =
   | 'institute-owners'
   | 'students'
   | 'analytics'
+  | 'blogs'
+  | 'master-courses'
   | 'scholarships';
 
 /* ============================================================
@@ -695,6 +705,8 @@ function Shell({
     { key: 'hostel-owners', label: 'Hostel Owners', icon: Users },
     { key: 'institute-owners', label: 'Institute Owners', icon: Users },
     { key: 'students', label: 'Students', icon: GraduationCap },
+    { key: 'blogs', label: 'Blogs', icon: FileText },
+    { key: 'master-courses', label: 'Master Courses', icon: GraduationCap },
     { key: 'scholarships', label: 'Scholarships', icon: GraduationCap },
     { key: 'analytics', label: 'Analytics', icon: TrendingUp },
   ];
@@ -794,6 +806,8 @@ function getViewLabel(view: ViewKey): string {
       'institute-owners': 'Institute Owners',
       'students': 'Registered Students',
       'analytics': 'Analytics',
+      'blogs': 'Blogs',
+      'master-courses': 'Master Courses',
       'scholarships': 'Scholarships',
     } as Record<string, string>)[view] || 'Admin';
   }
