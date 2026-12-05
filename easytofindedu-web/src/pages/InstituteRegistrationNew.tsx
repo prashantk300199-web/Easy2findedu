@@ -22,6 +22,46 @@ import Step14Verification from '../components/institute-registration/Step14Verif
 const TOTAL_STEPS = 14;
 const AUTO_SAVE_DELAY = 30000; // 30 seconds
 
+/**
+ * The field name the API stores each step under.
+ *
+ * The draft API reads fixed names (step5Batches, step6LearningExperience,
+ * ...) that do not follow the step numbers, so the mapping lives in one
+ * place. Building the payload key from a template literal instead sends
+ * the step under a name the API never reads, and the step's data is
+ * silently dropped.
+ */
+const STEP_FIELD_NAMES: Record<number, string> = {
+  1: 'step1InstituteInfo',
+  2: 'step2Category',
+  3: 'step3LocationContact',
+  4: 'step4Courses',
+  5: 'step5Batches',
+  6: 'step6LearningExperience',
+  7: 'step7Facilities',
+  8: 'step8Faculty',
+  9: 'step9Fees',
+  10: 'step10Admission',
+  11: 'step11Career',
+  12: 'step12Results',
+  13: 'step13Gallery',
+  14: 'step14Verification',
+};
+
+/**
+ * Builds the draft payload for the given form data.
+ *
+ * @param formData - The step data keyed by step number (step1..step14).
+ * @param currentStep - The step the owner is on.
+ */
+const buildDraftPayload = (formData: any, currentStep: number) => {
+  const payload: Record<string, any> = { currentStep };
+  for (let step = 1; step <= TOTAL_STEPS; step += 1) {
+    payload[STEP_FIELD_NAMES[step]] = formData[`step${step}`] || null;
+  }
+  return payload;
+};
+
 export default function InstituteRegistration() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -141,23 +181,7 @@ export default function InstituteRegistration() {
       if (showFeedback) setSaving(true);
       setError(null);
 
-      const draftPayload = {
-        currentStep,
-        step1InstituteInfo: formData.step1 || null,
-        step2Category: formData.step2 || null,
-        step3LocationContact: formData.step3 || null,
-        step4Courses: formData.step4 || null,
-        step5Batches: formData.step5 || null,
-        step6LearningExperience: formData.step6 || null,
-        step7Facilities: formData.step7 || null,
-        step8Faculty: formData.step8 || null,
-        step9Fees: formData.step9 || null,
-        step10Admission: formData.step10 || null,
-        step11Career: formData.step11 || null,
-        step12Results: formData.step12 || null,
-        step13Gallery: formData.step13 || null,
-        step14Verification: formData.step14 || null
-      };
+      const draftPayload = buildDraftPayload(formData, currentStep);
 
       const response = await draftService.saveDraft(draftPayload);
 
@@ -193,20 +217,7 @@ export default function InstituteRegistration() {
       setFormData(updatedData);
 
       // Save to backend
-      const draftPayload = {
-        currentStep: currentStep + 1,
-        [`step${currentStep}InstituteInfo`]: currentStep === 1 ? stepData : formData.step1,
-        [`step${currentStep}Category`]: currentStep === 2 ? stepData : formData.step2,
-        [`step${currentStep}LocationContact`]: currentStep === 3 ? stepData : formData.step3,
-        [`step${currentStep}Courses`]: currentStep === 4 ? stepData : formData.step4,
-        [`step${currentStep}Facilities`]: currentStep === 5 ? stepData : formData.step5,
-        [`step${currentStep}Faculty`]: currentStep === 6 ? stepData : formData.step6,
-        [`step${currentStep}Fees`]: currentStep === 7 ? stepData : formData.step7,
-        [`step${currentStep}Admission`]: currentStep === 8 ? stepData : formData.step8,
-        [`step${currentStep}Career`]: currentStep === 9 ? stepData : formData.step9,
-        [`step${currentStep}Gallery`]: currentStep === 10 ? stepData : formData.step10,
-        [`step${currentStep}Verification`]: currentStep === 11 ? stepData : formData.step11
-      };
+      const draftPayload = buildDraftPayload(updatedData, currentStep + 1);
 
       await draftService.saveDraft(draftPayload);
 
@@ -315,7 +326,7 @@ export default function InstituteRegistration() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-night-950 flex items-center justify-center">
+      <div className="min-h-screen bg-night-900 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-gold-500 animate-spin mx-auto mb-4" />
           <p className="text-cream-100 text-lg">Loading your registration...</p>
@@ -325,7 +336,7 @@ export default function InstituteRegistration() {
   }
 
   return (
-    <div className="min-h-screen bg-night-950 py-8">
+    <div className="min-h-screen bg-night-900 py-8">
       <div className="max-w-4xl mx-auto px-4">
         {/* Header with Save Status */}
         <div className="mb-8">
