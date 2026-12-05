@@ -27,6 +27,7 @@ interface ReviewAndSubmitProps {
   formData: any;
   onEdit: (step: number) => void;
   onSubmit: () => void;
+  isVerified?: boolean;
   loading?: boolean;
 }
 
@@ -34,6 +35,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
   formData,
   onEdit,
   onSubmit,
+  isVerified = false,
   loading = false
 }) => {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -190,9 +192,9 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
     <div className="max-w-5xl mx-auto">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="font-display text-4xl text-cream-100 mb-2">Review & Submit</h1>
+        <h1 className="font-display text-4xl text-cream-100 mb-2">{isVerified ? 'Review Institute Details' : 'Review & Submit'}</h1>
         <p className="text-cream-100/60">
-          Review all information before submitting for verification
+          {isVerified ? 'Edit the sections you want to update, then publish your changes.' : 'Review all information before submitting for verification'}
         </p>
       </div>
 
@@ -212,7 +214,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
       </div>
 
       {/* Missing Required Fields Warning */}
-      {!requiredStatus.isReady && (
+      {!isVerified && !requiredStatus.isReady && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-6 mb-6">
           <div className="flex items-start gap-3">
             <XCircle className="w-6 h-6 text-red-400 flex-shrink-0 mt-1" />
@@ -518,12 +520,13 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
       </div>
 
       {/* Submission Section */}
-      {requiredStatus.isReady && (
+      {(isVerified || requiredStatus.isReady) && (
         <div className="bg-night-800 border border-night-700 rounded-lg p-6 mb-8">
-          <h3 className="text-xl font-semibold text-cream-100 mb-4">Ready to Submit</h3>
+          <h3 className="text-xl font-semibold text-cream-100 mb-4">{isVerified ? 'Ready to Publish' : 'Ready to Submit'}</h3>
           <p className="text-cream-100/70 mb-6">
-            Your institute registration is complete. By submitting, your institute will be sent
-            for verification by the EasyToFindEdu admin team.
+            {isVerified
+              ? 'Publishing updates the details on your public institute listing.'
+              : 'Your institute registration is complete. By submitting, your institute will be sent for verification by the EasyToFindEdu admin team.'}
           </p>
 
           <label className="flex items-start gap-3 mb-6 cursor-pointer">
@@ -551,12 +554,12 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
             {loading ? (
               <>
                 <Loader2 className="w-6 h-6 animate-spin" />
-                Submitting...
+                {isVerified ? 'Publishing…' : 'Submitting…'}
               </>
             ) : (
               <>
                 <Send className="w-6 h-6" />
-                Submit for Verification
+                {isVerified ? 'Publish Changes' : 'Submit for Verification'}
               </>
             )}
           </button>

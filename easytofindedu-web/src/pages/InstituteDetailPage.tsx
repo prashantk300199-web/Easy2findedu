@@ -171,7 +171,7 @@ export function InstituteDetailPage() {
 
             {institute.courseFees && institute.courseFees.length > 0 && (
               <Reveal className="mt-16">
-                <Overline>Course Fees</Overline>
+                <Overline>Courses &amp; Fees</Overline>
                 <ul className="mt-6 space-y-4">
                   {institute.courseFees.map((fee, i) => {
                     const total = fee.totalPayableAmount;
@@ -190,6 +190,13 @@ export function InstituteDetailPage() {
                             </div>
                           ) : null}
                         </div>
+                        {[fee.category, fee.duration, fee.mode].some(Boolean) && (
+                          <p className="mt-2 text-sm text-ink-600">
+                            {[fee.category, fee.duration, fee.mode].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                        {fee.eligibility && <p className="mt-2 text-sm text-ink-600">Eligibility: {fee.eligibility}</p>}
+                        {fee.description && <Prose text={fee.description} />}
                         {(fee.registrationFee || fee.admissionFee || fee.courseFee || fee.monthlyFee || fee.quarterlyFee || fee.materialFee || fee.kitFee || fee.examFee || fee.certificationFee || fee.otherCharges) ? (
                           <ul className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 text-xs text-ink-500">
                             {fee.registrationFee ? <li>Booking Amount: ₹{fee.registrationFee}</li> : null}

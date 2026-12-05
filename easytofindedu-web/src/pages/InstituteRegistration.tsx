@@ -66,6 +66,7 @@ export default function InstituteRegistration() {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<DraftData>({});
   const [loading, setLoading] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -111,7 +112,9 @@ export default function InstituteRegistration() {
           };
 
           setFormData(mappedData);
-          setCurrentStep(draft.currentStep || 1);
+          const verified = draft.verificationStatus === 'verified';
+          setIsVerified(verified);
+          setCurrentStep(verified ? REVIEW_STEP : draft.currentStep || 1);
         }
       }
     } catch (err) {
@@ -163,14 +166,8 @@ export default function InstituteRegistration() {
   const handleNext = async (stepData: any) => {
     try {
       await saveDraft(currentStep, stepData);
-      if (currentStep < TOTAL_STEPS) {
-        setCurrentStep(prev => prev + 1);
-        window.scrollTo(0, 0);
-      } else if (currentStep === TOTAL_STEPS) {
-        // After step 14, go to review
-        setCurrentStep(REVIEW_STEP);
-        window.scrollTo(0, 0);
-      }
+      setCurrentStep(isVerified || currentStep === TOTAL_STEPS ? REVIEW_STEP : currentStep + 1);
+      window.scrollTo(0, 0);
     } catch (err) {
       console.error('Failed to save and proceed:', err);
     }
@@ -193,7 +190,12 @@ export default function InstituteRegistration() {
   const handleSaveDraft = async (stepData: any) => {
     try {
       await saveDraft(currentStep, stepData);
-      alert('Draft saved successfully!');
+      if (isVerified) {
+        setCurrentStep(REVIEW_STEP);
+        window.scrollTo(0, 0);
+      } else {
+        alert('Draft saved successfully!');
+      }
     } catch (err) {
       console.error('Failed to save draft:', err);
     }
@@ -227,7 +229,7 @@ export default function InstituteRegistration() {
       const data = await res.json();
 
       // Show success message
-      alert('Institute submitted successfully! Your institute will be reviewed by our team.');
+      alert(data.message);
 
       // Redirect to the institute owner dashboard
       navigate('/institute-dashboard');
@@ -261,25 +263,25 @@ export default function InstituteRegistration() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-12 text-center">
-          <h1 className="font-display text-5xl md:text-6xl text-cream-100 mb-4">Register Your Institute</h1>
-          <p className="text-cream-100/60 text-lg">Complete all steps to list your institute on our platform</p>
+          <h1 className="font-display text-5xl md:text-6xl text-cream-100 mb-4">{isVerified ? 'Edit Your Institute' : 'Register Your Institute'}</h1>
+          <p className="text-cream-100/60 text-lg">{isVerified ? 'Save your edits, then publish them from the review screen.' : 'Complete all steps to list your institute on our platform'}</p>
         </div>
 
         {/* Progress Bar */}
         <div className="mb-12">
           <div className="flex justify-between items-center mb-4">
             <span className="text-sm font-medium text-gold-400 uppercase tracking-wide">
-              Step {currentStep} of {TOTAL_STEPS}
+              {currentStep === REVIEW_STEP ? 'Review' : `Step ${currentStep} of ${TOTAL_STEPS}`}
             </span>
             <span className="text-sm text-cream-100/70">
-              {Math.round((currentStep / TOTAL_STEPS) * 100)}% Complete
+              {Math.round((Math.min(currentStep, TOTAL_STEPS) / TOTAL_STEPS) * 100)}% Complete
             </span>
           </div>
           <div className="w-full bg-night-800 rounded-full h-2 overflow-hidden">
             <motion.div
               className="bg-gradient-to-r from-gold-500 to-gold-400 h-2 rounded-full shadow-goldGlow"
               initial={{ width: 0 }}
-              animate={{ width: `${(currentStep / TOTAL_STEPS) * 100}%` }}
+              animate={{ width: `${(Math.min(currentStep, TOTAL_STEPS) / TOTAL_STEPS) * 100}%` }}
               transition={{ duration: 0.5 }}
             />
           </div>
@@ -461,6 +463,7 @@ export default function InstituteRegistration() {
               formData={formData}
               onEdit={handleEditFromReview}
               onSubmit={handleSubmitForVerification}
+              isVerified={isVerified}
               loading={saving}
             />
           )}

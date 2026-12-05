@@ -176,7 +176,7 @@ export default function InstituteOwnerDashboard() {
                 className="group inline-flex items-center gap-3 border border-night-700 px-6 py-3 text-[11px] uppercase tracking-wide2 text-cream-100 transition-colors duration-500 hover:border-gold-500 hover:text-gold-400"
               >
                 <Edit size={14} />
-                {isVerified ? 'View Institute' : 'Edit Application'}
+                {isVerified ? 'Edit Institute Details' : 'Edit Application'}
               </button>
               {(isSubmitted || isChangesRequested) && (
                 <button
@@ -641,7 +641,7 @@ function DashboardContent(props: any) {
             className="inline-flex items-center gap-3 border border-gold-500/50 px-6 py-3 text-[11px] uppercase tracking-wide2 text-gold-400 transition-colors duration-500 hover:bg-gold-500 hover:text-night-900"
           >
             <Edit size={14} />
-            {isVerified ? 'View Institute' : 'Edit Application'}
+            {isVerified ? 'Edit Institute Details' : 'Edit Application'}
           </button>
           {(isSubmitted || isChangesRequested) && (
             <button

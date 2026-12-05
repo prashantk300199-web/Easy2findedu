@@ -123,6 +123,11 @@ export interface Institute {
   courseFees?: Array<{
     courseId?: string;
     courseName?: string;
+    category?: string;
+    duration?: string;
+    mode?: string;
+    eligibility?: string;
+    description?: string;
     registrationFee?: string;
     admissionFee?: string;
     courseFee?: string;
