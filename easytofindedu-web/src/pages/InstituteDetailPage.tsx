@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { InstituteOffer, requestInstituteOffer } from '../components/InstituteOffer';
 import { Link, useParams } from 'react-router-dom';
 import { fetchInstitute } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
@@ -59,19 +62,29 @@ export function InstituteDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, loading, error } = useAsync((signal) => fetchInstitute(id!, signal), [id]);
 
+  const { user, getToken } = useAuth();
+  const token = user?.role === 'student' ? getToken() : null;
+  const key = token && user && id ? `${user._id}:${id}` : null;
+  const [refresh, setRefresh] = useState(0);
+  const { data: offerResult, error: offerError } = useAsync(async (signal) => ({
+    key, offer: key && id && token ? await requestInstituteOffer(id, token, { signal }) : null,
+  }), [key, token, refresh]);
+  const offer = key && offerResult?.key === key ? offerResult.offer : null;
+  const unlocked = offer?.enrolled === true;
+
   if (loading) return <Section><Spinner label="Loading institute" /></Section>;
   if (error) return <Section className="py-20"><ErrorNote message={error} /></Section>;
   if (!data) return null;
 
-  const institute = data;
+  const institute = unlocked ? { ...data, ...offer.details } : data;
   const place = placeLine(institute);
   const facilities = facilityList(institute);
   const academic = institute.academicInfo;
   const transparency = institute.transparency ?? {};
   const policies = [
     { label: 'Admission process', text: transparency.admissionProcess },
-    { label: 'Fee clarity', text: transparency.feeClarity },
-    { label: 'Refund policy', text: transparency.refundPolicy },
+    { label: 'Fee clarity', text: unlocked ? transparency.feeClarity : undefined },
+    { label: 'Refund policy', text: unlocked ? transparency.refundPolicy : undefined },
     { label: 'Grievance system', text: transparency.grievanceSystem },
     { label: 'Code of conduct', text: transparency.codeOfConduct },
   ].filter((p) => p.text && p.text.trim());
@@ -138,6 +151,15 @@ export function InstituteDetailPage() {
         <Gallery institute={institute} />
       </Section>
 
+      <Section>
+        {unlocked ? (
+          <div className="mt-8 rounded border border-gold-500/40 bg-gold-100 px-5 py-4 text-sm font-medium">
+            Offer enrolled. Fees, batch dates, and institute contact details are unlocked.
+          </div>
+        ) : (
+          <InstituteOffer key={key ?? id} id={id!} onEnrolled={() => setRefresh(value => value + 1)} statusError={token ? offerError : null} />
+        )}
+      </Section>
       <Section className="py-20">
         <div className="grid gap-x-16 gap-y-16 md:grid-cols-[1.6fr_1fr]">
           <div>
@@ -171,10 +193,10 @@ export function InstituteDetailPage() {
 
             {institute.courseFees && institute.courseFees.length > 0 && (
               <Reveal className="mt-16">
-                <Overline>Courses &amp; Fees</Overline>
+                <Overline>{unlocked ? 'Courses & Fees' : 'Courses'}</Overline>
                 <ul className="mt-6 space-y-4">
                   {institute.courseFees.map((fee, i) => {
-                    const total = fee.totalPayableAmount;
+                    const total = unlocked ? fee.totalPayableAmount : undefined;
                     return (
                       <li key={(fee.courseId || fee.courseName || i) + ''} className="border-t border-cream-300 py-4">
                         <div className="flex items-baseline justify-between gap-4">
@@ -197,7 +219,7 @@ export function InstituteDetailPage() {
                         )}
                         {fee.eligibility && <p className="mt-2 text-sm text-ink-600">Eligibility: {fee.eligibility}</p>}
                         {fee.description && <Prose text={fee.description} />}
-                        {(fee.registrationFee || fee.admissionFee || fee.courseFee || fee.monthlyFee || fee.quarterlyFee || fee.materialFee || fee.kitFee || fee.examFee || fee.certificationFee || fee.otherCharges) ? (
+                        {unlocked && (fee.registrationFee || fee.admissionFee || fee.courseFee || fee.monthlyFee || fee.quarterlyFee || fee.materialFee || fee.kitFee || fee.examFee || fee.certificationFee || fee.otherCharges) ? (
                           <ul className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 text-xs text-ink-500">
                             {fee.registrationFee ? <li>Booking Amount: ₹{fee.registrationFee}</li> : null}
                             {fee.admissionFee ? <li>Admission: ₹{fee.admissionFee}</li> : null}
@@ -315,6 +337,35 @@ export function InstituteDetailPage() {
               <Spec label="Landmark" value={institute.location?.landmark} />
             </dl>
 
+            {unlocked && offer.details?.contact && (
+              <dl className="mt-8">
+                <Spec label="Phone" value={offer.details.contact.phone} />
+                <Spec label="Alternate phone" value={offer.details.contact.alternatePhone} />
+                <Spec label="Email" value={offer.details.contact.email} />
+                <Spec label="WhatsApp" value={offer.details.contact.whatsapp} />
+              </dl>
+            )}
+            {unlocked && offer.batches?.some(batch => batch.startDate) && (
+              <div className="mt-10">
+                <Overline>Batch start dates</Overline>
+                <dl className="mt-4">
+                  {offer.batches.filter(batch => batch.startDate).map((batch, index) => (
+                    <Spec key={index} label={batch.batchName || 'Batch'} value={batch.startDate?.slice(0, 10)} />
+                  ))}
+                </dl>
+              </div>
+            )}
+            {unlocked && offer.feeStructures && offer.feeStructures.length > 0 && (
+              <div className="mt-10">
+                <Overline>Fee structures</Overline>
+                <dl className="mt-4">
+                  {offer.feeStructures.map(fee => (
+                    <Spec key={fee._id} label={fee.course?.name || 'Course'}
+                      value={[fee.actualFee != null && `Fee ₹${fee.actualFee}`, fee.easyToFindOfferPrice != null && `Offer ₹${fee.easyToFindOfferPrice}`, fee.registrationAmount != null && `Registration ₹${fee.registrationAmount}`].filter(Boolean).join(' · ')} />
+                  ))}
+                </dl>
+              </div>
+            )}
             {institute.branches && institute.branches.length > 0 && (
               <div className="mt-10">
                 <Overline>Branches</Overline>
@@ -329,8 +380,8 @@ export function InstituteDetailPage() {
                             {[branch.area, branch.city].filter(Boolean).join(', ')}
                           </p>
                         )}
-                        {branch.contactPhone && <p>{branch.contactPhone}</p>}
-                        {branch.contactEmail && <p>{branch.contactEmail}</p>}
+                        {unlocked && branch.contactPhone && <p>{branch.contactPhone}</p>}
+                        {unlocked && branch.contactEmail && <p>{branch.contactEmail}</p>}
                       </dd>
                     </div>
                   ))}
@@ -338,7 +389,7 @@ export function InstituteDetailPage() {
               </div>
             )}
 
-            {institute.websiteUrl && (
+            {unlocked && institute.websiteUrl && (
               <a
                 href={institute.websiteUrl}
                 target="_blank"

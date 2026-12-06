@@ -1,3 +1,4 @@
+import { InstituteOfferLeads } from './admin/InstituteOfferLeads';
 import { CourseDescriptionQueue } from './admin/CourseDescriptionQueue';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -549,6 +550,7 @@ export function AdminDashboard() {
       )}
       {view === 'hostel-owners' && <HostelOwnersView onError={requireLogin} />}
       {view === 'institute-owners' && <InstituteOwnersView onError={requireLogin} />}
+      {view === 'institute-offer-leads' && <InstituteOfferLeads request={contentRequest} />}
       {view === 'students' && <StudentsView onError={requireLogin} />}
       {view === 'analytics' && <AnalyticsView onError={requireLogin} />}
       {view === 'blogs' && <ContentAdminView key="blogs" kind="blogs" request={contentRequest} />}
@@ -570,6 +572,7 @@ type ViewKey =
   | { kind: 'hostel-review'; id: string }
   | 'hostel-owners'
   | 'institute-owners'
+  | 'institute-offer-leads'
   | 'students'
   | 'analytics'
   | 'blogs'
@@ -709,6 +712,7 @@ function Shell({
     { key: 'all-hostels', label: 'All Hostels', icon: Hotel },
     { key: 'hostel-owners', label: 'Hostel Owners', icon: Users },
     { key: 'institute-owners', label: 'Institute Owners', icon: Users },
+    { key: 'institute-offer-leads', label: 'Institute Offer Leads', icon: Phone },
     { key: 'students', label: 'Students', icon: GraduationCap },
     { key: 'blogs', label: 'Blogs', icon: FileText },
     { key: 'master-courses', label: 'Master Courses', icon: GraduationCap },
@@ -810,6 +814,7 @@ function getViewLabel(view: ViewKey): string {
       'all-hostels': 'All Hostels',
       'hostel-owners': 'Hostel Owners',
       'institute-owners': 'Institute Owners',
+      'institute-offer-leads': 'Institute Offer Leads',
       'students': 'Registered Students',
       'analytics': 'Analytics',
       'blogs': 'Blogs',

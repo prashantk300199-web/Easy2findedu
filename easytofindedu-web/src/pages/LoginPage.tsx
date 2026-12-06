@@ -135,7 +135,8 @@ export function LoginPage() {
   // after login. The existing Owner Dashboards are still reachable from the
   // owner Profile page at /profile.
   const afterAuth = () => {
-    navigate('/');
+    const returnTo = searchParams.get('returnTo') || '';
+    navigate(role === 'student' && /^\/institutes\/[a-f0-9]{24}$/i.test(returnTo) ? returnTo : '/');
   };
 
   async function handleSubmit(e: React.FormEvent) {
