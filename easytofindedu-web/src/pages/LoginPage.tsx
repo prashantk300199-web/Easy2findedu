@@ -137,7 +137,7 @@ export function LoginPage() {
   // owner Profile page at /profile.
   const afterAuth = () => {
     const returnTo = searchParams.get('returnTo') || '';
-    navigate(role === 'student' && /^\/institutes\/[a-f0-9]{24}$/i.test(returnTo) ? returnTo : '/');
+    navigate(role === 'student' && (returnTo === '/cashback' || /^\/institutes\/[a-f0-9]{24}$/i.test(returnTo)) ? returnTo : '/');
   };
 
   async function handleSubmit(e: React.FormEvent) {

@@ -139,6 +139,9 @@ export function Navbar() {
                     >
                       ❤️ Wishlist
                     </Link>
+                    <Link to="/cashback" className={cx('text-[12px] uppercase tracking-wide2', overHero ? 'text-cream-100/80' : 'text-ink-700')}>
+                      My Cashback
+                    </Link>
                     <Link
                       to="/career/chat"
                       className={cx(
@@ -291,6 +294,9 @@ export function Navbar() {
                       className="flex items-center gap-2 text-gold-400 hover:text-gold-300 text-sm uppercase tracking-wide transition-colors"
                     >
                       ❤️ My Wishlist
+                    </Link>
+                    <Link to="/cashback" onClick={() => setOpen(false)} className="flex min-h-11 items-center text-sm uppercase tracking-wide text-gold-400">
+                      My Cashback
                     </Link>
                     <Link
                       to="/career/chat"

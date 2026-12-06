@@ -1,3 +1,4 @@
+import { CashbackPage } from './pages/CashbackPage';
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -112,6 +113,7 @@ function AnimatedRoutes() {
           <Route path="/hostels" element={<HostelsPage />} />
           <Route path="/hostels/:slug" element={<HostelDetailPage />} />
           <Route path="/hostels/add" element={<AddHostelPage />} />
+          <Route path="/cashback" element={<CashbackPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/profile" element={<OwnerProfilePage />} />
           <Route path="/career-guidance" element={<CareerGuidancePage />} />

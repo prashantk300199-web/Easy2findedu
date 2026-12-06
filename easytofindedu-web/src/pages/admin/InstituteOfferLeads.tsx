@@ -1,3 +1,5 @@
+import { CashbackEditor } from './CashbackEditor';
+import type { CashbackClaims, CashbackKind, CashbackStatus } from '../../lib/cashback';
 import { useState } from 'react';
 import { useAsync } from '../../lib/useAsync';
 
@@ -10,14 +12,23 @@ type Lead = {
   institute?: { name?: string };
   hostelInterest: boolean;
   consentAt: string;
+  cashback?: CashbackClaims;
 };
 
 export function InstituteOfferLeads({ request }: {
   request: (path: string, init?: RequestInit) => Promise<{ data: Lead[]; total: number }>;
 }) {
   const [page, setPage] = useState(1);
-  const { data, loading, error } = useAsync(signal => request(`/admin/institutes/offer-leads?page=${page}`, { signal }), [page, request]);
+  const [refresh, setRefresh] = useState(0);
+  const { data, loading, error } = useAsync(signal => request(`/admin/institutes/offer-leads?page=${page}`, { signal }), [page, request, refresh]);
   const button = 'rounded border border-night-700 px-3 py-2 text-sm disabled:opacity-50';
+
+  async function save(lead: Lead, kind: CashbackKind, status: CashbackStatus, amount?: number) {
+    await request(`/admin/institutes/offer-leads/${lead._id}/cashback`, {
+      method: 'PATCH', body: JSON.stringify({ kind, status, amount }),
+    });
+    setRefresh(value => value + 1);
+  }
 
   return (
     <section className="space-y-4 text-cream-100">
@@ -30,7 +41,7 @@ export function InstituteOfferLeads({ request }: {
         <div className="overflow-x-auto rounded border border-night-700">
           <table className="w-full text-left text-sm">
             <thead className="bg-night-800">
-              <tr>{['Student', 'Institute', 'Mobile numbers', 'Hostel interest', 'Consent given'].map(label => <th key={label} className="p-3">{label}</th>)}</tr>
+              <tr>{['Student', 'Institute', 'Mobile numbers', 'Hostel interest', 'Consent given', 'Cashback'].map(label => <th key={label} className="p-3">{label}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-night-700">
               {data.data.map(lead => (
@@ -43,6 +54,14 @@ export function InstituteOfferLeads({ request }: {
                   </td>
                   <td className="p-3">{lead.hostelInterest ? 'Yes' : 'No'}</td>
                   <td className="p-3">{new Date(lead.consentAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</td>
+                  <td className="p-3">
+                    {lead.cashback && (
+                      <div className="flex flex-wrap gap-4">
+                        <CashbackEditor claim={lead.cashback.institute} kind="institute" save={(status, amount) => save(lead, 'institute', status, amount)} />
+                        {lead.cashback.hostel && <CashbackEditor claim={lead.cashback.hostel} kind="hostel" save={(status, amount) => save(lead, 'hostel', status, amount)} />}
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -1,3 +1,4 @@
+import type { CashbackClaims } from '../lib/cashback';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { API_BASE_URL } from '../lib/api';
@@ -6,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export type OfferDetails = {
   enrolled: boolean;
+  cashback?: CashbackClaims;
   details?: Partial<Institute> & { contact?: { phone?: string; alternatePhone?: string; email?: string; whatsapp?: string } };
   batches?: { batchName?: string; startDate?: string }[];
   feeStructures?: { _id: string; course?: { name?: string }; actualFee?: number; easyToFindOfferPrice?: number; registrationAmount?: number }[];

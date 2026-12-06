@@ -1,3 +1,4 @@
+import { CashbackStatus } from '../components/CashbackStatus';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { InstituteOffer, requestInstituteOffer } from '../components/InstituteOffer';
@@ -154,7 +155,9 @@ export function InstituteDetailPage() {
       <Section>
         {unlocked ? (
           <div className="mt-8 rounded border border-gold-500/40 bg-gold-100 px-5 py-4 text-sm font-medium">
-            Offer enrolled. Fees, batch dates, and institute contact details are unlocked.
+            <p>Offer enrolled. Fees, batch dates, and institute contact details are unlocked.</p>
+            {offer.cashback && <div className="mt-4"><CashbackStatus claims={offer.cashback} /></div>}
+            <Link to="/cashback" className="mt-3 inline-flex min-h-11 items-center underline">View My Cashback</Link>
           </div>
         ) : (
           <InstituteOffer key={key ?? id} id={id!} onEnrolled={() => setRefresh(value => value + 1)} statusError={token ? offerError : null} />
