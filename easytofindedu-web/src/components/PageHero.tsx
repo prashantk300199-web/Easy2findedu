@@ -30,7 +30,7 @@ export function PageHero({
       )}
       <div className="absolute inset-0 scrim" />
 
-      <Section className="relative pb-20 pt-24 md:pb-24 md:pt-28">
+      <Section className="relative pb-10 pt-24 sm:pb-16 md:pb-24 md:pt-28">
         <Reveal>
           <div className="inline-flex items-center gap-4 border border-gold-500/35 px-5 py-2.5">
             <span className="h-1.5 w-1.5 rotate-45 bg-gold-500" />
@@ -41,19 +41,19 @@ export function PageHero({
         <LineReveal
           as="h1"
           delay={120}
-          className="mt-9 max-w-4xl font-display text-d1 text-cream-100"
+          className="mt-5 max-w-4xl sm:mt-9 font-display text-d1 text-cream-100"
           lines={titleLines}
         />
 
         {intro && (
           <Reveal delay={420}>
-            <p className="mt-9 max-w-xl text-[16px] leading-relaxed text-cream-100/65">{intro}</p>
+            <p className="mt-5 max-w-xl sm:mt-9 text-[16px] leading-relaxed text-cream-100/65">{intro}</p>
           </Reveal>
         )}
 
         {stats && stats.length > 0 && (
           <Reveal delay={520}>
-            <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-y-8 border-t border-gold-500/20 pt-9 sm:grid-cols-4">
+            <dl className="mt-7 grid max-w-3xl grid-cols-2 gap-y-5 border-t border-gold-500/20 pt-5 sm:mt-14 sm:grid-cols-4 sm:gap-y-8 sm:pt-9">
               {stats.map((s) => (
                 <div key={s.label}>
                   <dd className="font-display text-[clamp(1.8rem,3vw,2.6rem)] leading-none text-gold-400">

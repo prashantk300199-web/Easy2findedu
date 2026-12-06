@@ -46,16 +46,16 @@ function Hero({ counts }: { counts: number[] }) {
       </Parallax>
       <div className="absolute inset-0 scrim" />
 
-      <Section className="relative flex min-h-[100svh] flex-col justify-center pb-28 pt-40">
+      <Section className="relative flex min-h-[100svh] flex-col justify-center pb-16 pt-24 sm:pb-28 sm:pt-40">
         {/* Offer Banner Slider - Compact in top area */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8">
           <HeroBanner />
         </div>
 
         <LineReveal
           as="h1"
           delay={140}
-          className="mt-10 max-w-5xl font-display text-d1 text-cream-100"
+          className="mt-5 max-w-5xl font-display text-d1 sm:mt-10 text-cream-100"
           lines={[
             <>Your complete</>,
             <>student journey</>,
@@ -66,7 +66,7 @@ function Hero({ counts }: { counts: number[] }) {
         />
 
         <Reveal delay={520}>
-          <p className="mt-10 max-w-xl text-[17px] leading-relaxed text-cream-100/70">
+          <p className="mt-5 max-w-xl text-base sm:mt-10 sm:text-[17px] leading-relaxed text-cream-100/70">
             Institutes, colleges and hostels across India — verified, compared and documented in
             full, so every decision you make is an informed one.
           </p>
@@ -74,18 +74,19 @@ function Hero({ counts }: { counts: number[] }) {
 
         {/* Search */}
         <Reveal delay={640}>
-          <form onSubmit={submit} className="mt-12 max-w-2xl">
-            <div className="glass flex items-center gap-4 p-2.5">
-              <span className="pl-4 text-gold-400">◎</span>
+          <form onSubmit={submit} className="mt-6 max-w-2xl sm:mt-12">
+            <div className="glass flex flex-wrap items-center gap-2 p-2.5 sm:flex-nowrap sm:gap-4">
+              <span className="hidden pl-4 text-gold-400 sm:inline">◎</span>
               <input
+                type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search institutes, colleges or areas…"
                 aria-label="Search"
-                className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-cream-100 placeholder:text-cream-100/45 focus:outline-none"
+                className="min-h-12 min-w-0 basis-full bg-transparent px-2 py-3 text-base sm:basis-0 sm:flex-1 text-cream-100 placeholder:text-cream-100/45 focus:outline-none"
               />
-              <button type="submit" className="shrink-0">
-                <Action className="px-7 py-4">Search</Action>
+              <button type="submit" className="w-full shrink-0 sm:w-auto">
+                <Action className="w-full justify-center px-7 py-3 sm:py-4">Search</Action>
               </button>
             </div>
           </form>
@@ -93,7 +94,7 @@ function Hero({ counts }: { counts: number[] }) {
 
         {/* Live counts */}
         <Reveal delay={760}>
-          <dl className="mt-20 grid max-w-3xl grid-cols-2 gap-y-10 border-t border-gold-500/20 pt-10 sm:grid-cols-4">
+          <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-y-6 border-t border-gold-500/20 pt-6 sm:mt-20 sm:grid-cols-4 sm:gap-y-10 sm:pt-10">
             {stats.map((s) => (
               <div key={s.label}>
                 <dd className="font-display text-[clamp(2.2rem,3.6vw,3.2rem)] leading-none text-gold-400">

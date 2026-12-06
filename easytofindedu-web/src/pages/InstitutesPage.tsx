@@ -86,21 +86,38 @@ export function InstitutesPage() {
         ]}
       />
 
-      <Section className="py-16 md:py-20">
-      <div className="mt-14 border-t border-night-800 pt-6">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <Section className="py-8 sm:py-12 md:py-20">
+      <div className="border-t border-night-800 pt-5 md:mt-14 md:pt-6">
+        <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
           <label className="relative block w-full lg:max-w-sm">
             <span className="sr-only">Search institutes</span>
             <input
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name or area"
-              className="w-full border-0 border-b border-cream-300 bg-transparent pb-3 pr-8 font-display text-xl text-ink placeholder:text-ink-400 focus:border-gold-700 focus:outline-none focus:ring-0"
+              className="w-full border-0 border-b border-cream-300 bg-transparent py-3 pr-8 font-display text-xl text-ink placeholder:text-ink-400 focus:border-gold-700 focus:outline-none focus:ring-0"
             />
             <span aria-hidden className="pointer-events-none absolute bottom-3 right-0 text-ink-400">↳</span>
           </label>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="grid grid-cols-2 gap-3 sm:hidden">
+            <label className="min-w-0 text-sm text-ink-600">
+              Class mode
+              <select value={mode} onChange={event => setMode(event.target.value as InstituteMode)}
+                className="mt-1 min-h-12 w-full rounded border border-cream-300 bg-cream-100 px-2 text-base text-ink">
+                {MODES.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+              </select>
+            </label>
+            <label className="min-w-0 text-sm text-ink-600">
+              Sort by
+              <select value={sort} onChange={event => setSort(event.target.value as Sort)}
+                className="mt-1 min-h-12 w-full rounded border border-cream-300 bg-cream-100 px-2 text-base text-ink">
+                {SORTS.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="hidden flex-wrap items-center gap-x-6 gap-y-3 sm:flex">
             {MODES.map((option) => (
               <button
                 key={option.key}
@@ -136,14 +153,14 @@ export function InstitutesPage() {
         </div>
 
         {cities.length > 2 && (
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 sm:mt-6 sm:gap-x-5 sm:gap-y-3">
             {cities.map((name) => (
               <button
                 key={name}
                 type="button"
                 onClick={() => setCity(name)}
                 className={cx(
-                  'text-sm transition-colors duration-500',
+                  'min-h-11 px-1 text-sm transition-colors duration-500 sm:min-h-0 sm:px-0',
                   city === name ? 'text-ink underline underline-offset-4' : 'text-ink-400 hover:text-ink',
                 )}
               >
@@ -166,7 +183,7 @@ export function InstitutesPage() {
           {visible.length === 0 ? (
             <EmptyNote title="Nothing matches that search." hint="Try a different name, area or city." />
           ) : (
-            <div className="mt-8 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-x-8 gap-y-10 sm:gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((institute, i) => (
                 <Reveal key={institute._id} delay={(i % 3) * 80}>
                   <InstituteCard institute={institute} index={i} />

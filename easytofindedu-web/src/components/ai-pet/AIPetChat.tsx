@@ -198,7 +198,7 @@ export function AIPetChat({ open, onClose, pathname, contextListingIds, onListin
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           // Sits on top of the floating pet button (bottom-24) and avoids the
           // mobile bottom nav (which occupies the bottom 60px on phones).
-          className="fixed bottom-24 right-4 z-[60] flex h-[min(640px,calc(100vh-160px))] w-[min(380px,calc(100vw-24px))] flex-col overflow-hidden border border-cream-300 bg-cream shadow-liftLg sm:right-6 sm:w-[400px]"
+          className="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] right-3 z-[60] flex h-[min(640px,calc(100dvh-9rem-env(safe-area-inset-bottom)))] w-[min(380px,calc(100vw-24px))] flex-col overflow-hidden border border-cream-300 bg-cream shadow-liftLg sm:bottom-24 sm:right-6 sm:w-[400px]"
         >
           {/* Header */}
           <div className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-cream-300 bg-night-800 px-4 py-3 text-cream-100">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { cx } from '../lib/format';
 import { useAuth } from '../contexts/AuthContext';
@@ -21,6 +21,8 @@ const LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
   const [coins, setCoins] = useState<number | null>(null);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const location = useLocation();
@@ -67,9 +69,23 @@ export function Navbar() {
   }, [location.pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menu.current?.focus();
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    window.addEventListener('keydown', closeOnEscape);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener('change', closeOnDesktop);
+      window.removeEventListener('keydown', closeOnEscape);
     };
   }, [open]);
 
@@ -77,14 +93,15 @@ export function Navbar() {
     <>
       <header
         className={cx(
-          'fixed inset-x-0 top-0 z-40 transition-all duration-700 ease-editorial',
-          scrolled
+          'fixed inset-x-0 top-0 transition-all duration-700 ease-editorial',
+          open ? 'z-[72] bg-night-900' : 'z-40',
+          !open && scrolled
             ? 'border-b border-gold-500/20 bg-cream/90 py-0 backdrop-blur-xl'
             : 'border-b border-transparent py-3',
         )}
       >
-        <div className="mx-auto flex h-[76px] w-full max-w-page items-center justify-between px-6 md:px-12">
-          <Wordmark light={overHero} size={38} />
+        <div className="mx-auto flex h-[60px] w-full max-w-page items-center justify-between px-4 sm:h-[76px] sm:px-6 md:px-12">
+          <Wordmark light={open || overHero} size={38} />
 
           <nav className="hidden items-center gap-8 xl:flex">
             {LINKS.map((link) => (
@@ -219,7 +236,9 @@ export function Navbar() {
 
             <button
               type="button"
+              ref={menuButton}
               onClick={() => setOpen((v) => !v)}
+              aria-controls="mobile-main-navigation"
               aria-expanded={open}
               aria-label="Toggle navigation"
               className="relative z-50 flex h-11 w-11 flex-col items-center justify-center gap-[7px] xl:hidden"
@@ -243,12 +262,13 @@ export function Navbar() {
 
       {/* Full-screen overlay menu. */}
       <div
+        inert={!open}
         className={cx(
-          'fixed inset-0 z-30 bg-night-900 transition-all duration-700 ease-editorial xl:hidden',
-          open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
+          'fixed inset-0 z-[71] bg-night-900 transition-all duration-700 ease-editorial xl:hidden',
+          open ? 'visible opacity-100' : 'invisible pointer-events-none opacity-0',
         )}
       >
-        <nav className="flex h-full flex-col px-8 py-24 overflow-y-auto">
+        <nav ref={menu} id="mobile-main-navigation" tabIndex={-1} aria-label="Main navigation" className="flex h-full flex-col overflow-y-auto overscroll-contain px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-24 focus:outline-none sm:px-8">
           {/* Auth section at top - Login or User info */}
           <div className="mb-6"
             style={{
@@ -333,7 +353,7 @@ export function Navbar() {
                 key={link.to}
                 to={link.to}
                 onClick={() => setOpen(false)}
-                className="group flex items-baseline gap-6 border-b border-gold-500/15 py-5"
+                className="group flex min-h-12 items-center gap-4 border-b border-gold-500/15 py-3 sm:gap-6 sm:py-5"
                 style={{
                   transitionDelay: `${(i + 2) * 70}ms`,
                   transform: open ? 'translateY(0)' : 'translateY(24px)',
@@ -342,7 +362,7 @@ export function Navbar() {
                 }}
               >
                 <span className="folio">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-display text-[28px] text-cream-100 transition-colors duration-500 group-hover:text-gold-400">
+                <span className="font-display text-2xl text-cream-100 sm:text-[28px] transition-colors duration-500 group-hover:text-gold-400">
                   {link.label}
                 </span>
               </NavLink>

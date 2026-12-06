@@ -148,7 +148,7 @@ export function AIPet() {
             exit={{ opacity: 0, y: 6, scale: 0.95 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             // Sits above the floating pet button on the bottom-right.
-            className="fixed bottom-[7.2rem] right-4 z-[55] max-w-[260px] border border-cream-300 bg-cream-100 px-3 py-2 text-[12px] text-night-900 shadow-lift sm:right-6"
+            className="fixed bottom-[calc(7.5rem+env(safe-area-inset-bottom))] right-3 z-[55] max-w-[260px] border border-cream-300 bg-cream-100 px-3 py-2 text-[12px] text-night-900 shadow-lift sm:right-6"
           >
             <button
               onClick={dismissBubble}
@@ -184,7 +184,7 @@ export function AIPet() {
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
         // Position above the mobile bottom nav (h≈60px) with breathing room.
-        className="group fixed bottom-20 right-4 z-[58] flex h-14 w-14 items-center justify-center rounded-full border border-gold-500/40 bg-gradient-to-br from-night-800 to-night-700 text-cream-100 shadow-liftLg ring-1 ring-gold-500/30 transition-shadow hover:shadow-goldGlow sm:bottom-24 sm:right-6 sm:h-16 sm:w-16"
+        className="group fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-[58] flex h-12 w-12 items-center justify-center rounded-full border border-gold-500/40 bg-gradient-to-br from-night-800 to-night-700 text-cream-100 shadow-liftLg ring-1 ring-gold-500/30 transition-shadow hover:shadow-goldGlow sm:bottom-24 sm:right-6 sm:h-16 sm:w-16"
       >
         <span
           aria-hidden

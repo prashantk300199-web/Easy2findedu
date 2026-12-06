@@ -58,7 +58,7 @@ function AnimatedRoutes() {
   const isStandalone = STANDALONE_ROUTES.includes(location.pathname);
   const isDashboard = DASHBOARD_ROUTES_PREFIX.some(p => location.pathname.startsWith(p));
   const hasHero = location.pathname === '/' || HERO_ROUTES.includes(location.pathname);
-  const offset = (isStandalone || hasHero || isDashboard) ? '' : 'pt-[76px]';
+  const offset = (isStandalone || hasHero || isDashboard) ? '' : 'pt-[72px] sm:pt-[76px]';
 
   // Dashboard — full-screen layout, no navbar/footer
   if (isDashboard) {
@@ -141,14 +141,14 @@ function Shell() {
   const isDashboard = DASHBOARD_ROUTES_PREFIX.some(p => pathname.startsWith(p));
 
   return (
-    <div className="grain flex min-h-screen flex-col">
+    <div className={`grain flex min-h-screen flex-col ${!isStandalone && !isDashboard ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
       {!isStandalone && !isDashboard && (
         <>
           <Navbar />
           <OfferBanner />
         </>
       )}
-      <div className={!isStandalone && !isDashboard ? 'pb-20 md:pb-0' : ''}>
+      <div className="min-w-0 flex-1">
         <AnimatedRoutes />
       </div>
       {!isStandalone && !isDashboard && <Footer />}

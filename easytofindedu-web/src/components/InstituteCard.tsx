@@ -13,8 +13,8 @@ export function InstituteCard({ institute, index }: { institute: Institute; inde
       <article>
         <Figure src={cover} alt={institute.name} name={institute.name} />
 
-        <div className="mt-5 flex items-baseline justify-between gap-4">
-          <h3 className="font-display text-[22px] leading-tight text-ink transition-colors duration-500 group-hover:text-gold-700">
+        <div className="mt-5 flex items-baseline justify-between gap-2 sm:gap-4">
+          <h3 className="min-w-0 break-words font-display text-[22px] leading-tight text-ink transition-colors duration-500 group-hover:text-gold-700">
             {institute.name.trim()}
           </h3>
           {typeof index === 'number' && (

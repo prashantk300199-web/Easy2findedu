@@ -55,8 +55,9 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] uppercase tracking-overline text-gold-600">{label}</label>
+      <label htmlFor={`login-${name}`} className="block text-[11px] uppercase tracking-overline text-gold-600">{label}</label>
       <input
+        id={`login-${name}`}
         type={type}
         name={name}
         value={value}
@@ -64,7 +65,7 @@ function Field({
         placeholder={placeholder}
         required={required}
         autoComplete={type === 'password' ? 'current-password' : 'on'}
-        className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-[15px] text-night-800 placeholder:text-ink-300 focus:border-gold-500 focus:outline-none transition-colors duration-300"
+        className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-base text-night-800 placeholder:text-ink-300 focus:border-gold-500 focus:outline-none transition-colors duration-300"
       />
     </div>
   );
@@ -279,9 +280,9 @@ export function LoginPage() {
       </div>
 
       {/* Right — form panel */}
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 lg:px-20">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-16 lg:px-20">
         {/* Mobile logo */}
-        <Link to="/" className="mb-10 lg:hidden">
+        <Link to="/" className="mb-6 sm:mb-10 lg:hidden">
           <span className="font-display text-[22px] text-night-800">
             EasyToFind<span className="text-gold-500">Edu</span>
           </span>
@@ -383,7 +384,7 @@ export function LoginPage() {
                             <div className="space-y-1.5">
                               <label className="block text-[11px] uppercase tracking-overline text-gold-600">Gender</label>
                               <select value={form.gender} onChange={(e) => set('gender')(e.target.value)}
-                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-[15px] text-night-800 focus:border-gold-500 focus:outline-none">
+                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-base text-night-800 focus:border-gold-500 focus:outline-none">
                                 <option value="">Select gender</option>
                                 <option value="male">Male</option>
                                 <option value="female">Female</option>
@@ -393,7 +394,7 @@ export function LoginPage() {
                             <div className="space-y-1.5">
                               <label className="block text-[11px] uppercase tracking-overline text-gold-600">Last qualification</label>
                               <select value={form.lastQualification} onChange={(e) => set('lastQualification')(e.target.value)}
-                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-[15px] text-night-800 focus:border-gold-500 focus:outline-none">
+                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-base text-night-800 focus:border-gold-500 focus:outline-none">
                                 <option value="">Select qualification</option>
                                 <option value="10th">Class 10th</option>
                                 <option value="12th">Class 12th</option>
@@ -476,7 +477,7 @@ export function LoginPage() {
           style={{ touchAction: 'none' }}
         >
           <div
-            className="bg-cream-50 border border-cream-300 max-w-md w-full mx-4 p-8 relative z-[10000]"
+            className="bg-cream-50 border border-cream-300 max-h-[90dvh] overflow-y-auto max-w-md w-full mx-4 p-4 sm:p-8 relative z-[10000]"
             style={{ touchAction: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >

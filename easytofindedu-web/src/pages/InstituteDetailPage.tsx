@@ -35,7 +35,7 @@ function Spec({ label, value }: { label: string; value?: string | number | null 
   return (
     <div className="border-t border-cream-300 py-5">
       <dt className="overline">{label}</dt>
-      <dd className="mt-2 text-sm leading-relaxed text-ink-600">{value}</dd>
+      <dd className="mt-2 break-words text-sm leading-relaxed text-ink-600">{value}</dd>
     </div>
   );
 }
@@ -120,12 +120,12 @@ export function InstituteDetailPage() {
           ← All institutes
         </Link>
 
-        <header className="mt-10 grid gap-10 border-t border-night-800 pt-8 md:grid-cols-[1.7fr_1fr] md:items-end">
+        <header className="mt-7 grid gap-6 md:mt-10 md:gap-10 border-t border-night-800 pt-8 md:grid-cols-[1.7fr_1fr] md:items-end">
           <div>
             {place && <Overline>{place}</Overline>}
             <LineReveal
               as="h1"
-              className="mt-5 font-display text-d2 text-ink"
+              className="mt-5 break-words font-display text-4xl text-ink sm:text-d2"
               lines={[<>{institute.name.trim()}</>]}
             />
           </div>
@@ -160,8 +160,8 @@ export function InstituteDetailPage() {
           <InstituteOffer key={key ?? id} id={id!} onEnrolled={() => setRefresh(value => value + 1)} statusError={token ? offerError : null} />
         )}
       </Section>
-      <Section className="py-20">
-        <div className="grid gap-x-16 gap-y-16 md:grid-cols-[1.6fr_1fr]">
+      <Section className="py-10 sm:py-16 md:py-20">
+        <div className="grid gap-y-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-x-12 md:gap-y-16">
           <div>
             {institute.about && (
               <Reveal>
@@ -199,12 +199,12 @@ export function InstituteDetailPage() {
                     const total = unlocked ? fee.totalPayableAmount : undefined;
                     return (
                       <li key={(fee.courseId || fee.courseName || i) + ''} className="border-t border-cream-300 py-4">
-                        <div className="flex items-baseline justify-between gap-4">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                           <h3 className="font-display text-lg text-ink">
                             {fee.courseName || `Course ${i + 1}`}
                           </h3>
                           {total ? (
-                            <div className="text-right">
+                            <div className="sm:text-right">
                               <span className="font-display text-2xl text-ink tabular-nums">₹{total}</span>
                               <span className="ml-2 text-[10px] uppercase tracking-wider text-ink-500 align-middle">
                                 {fee.feeIncludesGst ? 'incl. GST' : '+ GST'}

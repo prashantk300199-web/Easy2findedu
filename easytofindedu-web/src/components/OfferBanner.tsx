@@ -38,7 +38,7 @@ export function OfferBanner() {
       const response = await fetch('https://easytofindedu.onrender.com/api/v1/offers?isActive=true');
       const data = await response.json();
       if (data.success) {
-        setOffers(data.data || []);
+        setOffers(Array.isArray(data.data) ? data.data : []);
       }
     } catch (error) {
       console.error('Failed to fetch offers:', error);
@@ -55,14 +55,14 @@ export function OfferBanner() {
     setCurrentIndex((prev) => (prev + 1) % offers.length);
   };
 
-  if (!isVisible || loading || offers.length === 0) return null;
+  if (!isVisible || loading || !offers[currentIndex]) return null;
 
   const currentOffer = offers[currentIndex];
 
   return (
     <div className="relative w-full bg-gradient-to-r from-gold-500 to-gold-600 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Left Arrow */}
           {offers.length > 1 && (
             <button
@@ -82,7 +82,7 @@ export function OfferBanner() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
-              className="flex-1 flex items-center justify-center gap-3 text-center"
+              className="flex min-w-0 flex-1 items-center justify-center gap-3 text-center"
             >
               {currentOffer.linkUrl ? (
                 <Link
@@ -111,7 +111,7 @@ export function OfferBanner() {
           {/* Close Button */}
           <button
             onClick={() => setIsVisible(false)}
-            className="flex items-center justify-center w-6 h-6 text-white hover:bg-white/20 transition-colors"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-white hover:bg-white/20 transition-colors"
             aria-label="Close offer banner"
           >
             <X size={18} />
@@ -148,7 +148,7 @@ function OfferContent({ offer }: { offer: Offer }) {
           className="h-12 w-12 object-cover hidden sm:block"
         />
       )}
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 break-words">
         <p className="font-display text-lg font-bold text-white">
           {offer.discount && (
             <span className="inline-block bg-white text-gold-600 px-2 py-0.5 text-sm mr-2">
