@@ -71,13 +71,13 @@ export function InstituteDetailPage() {
     key, offer: key && id && token ? await requestInstituteOffer(id, token, { signal }) : null,
   }), [key, token, refresh]);
   const offer = key && offerResult?.key === key ? offerResult.offer : null;
-  const unlocked = offer?.enrolled === true;
+  const unlocked = Boolean(offer?.details);
 
   if (loading) return <Section><Spinner label="Loading institute" /></Section>;
   if (error) return <Section className="py-20"><ErrorNote message={error} /></Section>;
   if (!data) return null;
 
-  const institute = unlocked ? { ...data, ...offer.details } : data;
+  const institute = unlocked ? { ...data, ...offer?.details } : data;
   const place = placeLine(institute);
   const facilities = facilityList(institute);
   const academic = institute.academicInfo;
@@ -154,17 +154,26 @@ export function InstituteDetailPage() {
 
       <Section>
         {unlocked ? (
+          <div className="mt-6 rounded-xl border border-cream-300 bg-cream-100 p-4 sm:p-8">
+            <h2 className="font-display text-2xl">Fees, batch dates &amp; contacts</h2>
+            <a href="#institute-information" className="mt-3 inline-flex min-h-12 items-center font-medium underline">View institute details</a>
+          </div>
+        ) : (
+          <InstituteOffer key={`details:${key ?? id}`} id={id!} purpose="details" onSubmitted={() => setRefresh(value => value + 1)} />
+        )}
+        {offerError && token && <p role="alert" className="mt-3 text-sm text-red-800">{offerError}</p>}
+        {offer?.enrolled ? (
           <div className="mt-8 rounded border border-gold-500/40 bg-gold-100 px-5 py-4 text-sm font-medium">
-            <p>Offer enrolled. Fees, batch dates, and institute contact details are unlocked.</p>
+            <p>You’re enrolled in the cashback offer.</p>
             {offer.cashback && <div className="mt-4"><CashbackStatus claims={offer.cashback} /></div>}
             <Link to="/cashback" className="mt-3 inline-flex min-h-11 items-center underline">View My Cashback</Link>
           </div>
         ) : (
-          <InstituteOffer key={key ?? id} id={id!} onEnrolled={() => setRefresh(value => value + 1)} statusError={token ? offerError : null} />
+          <InstituteOffer key={`cashback:${key ?? id}`} id={id!} onSubmitted={() => setRefresh(value => value + 1)} />
         )}
       </Section>
       <Section className="py-10 sm:py-16 md:py-20">
-        <div className="grid gap-y-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-x-12 md:gap-y-16">
+        <div id="institute-information" className="grid scroll-mt-24 gap-y-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-x-12 md:gap-y-16">
           <div>
             {institute.about && (
               <Reveal>
@@ -340,7 +349,7 @@ export function InstituteDetailPage() {
               <Spec label="Landmark" value={institute.location?.landmark} />
             </dl>
 
-            {unlocked && offer.details?.contact && (
+            {unlocked && offer?.details?.contact && (
               <dl className="mt-8">
                 <Spec label="Phone" value={offer.details.contact.phone} />
                 <Spec label="Alternate phone" value={offer.details.contact.alternatePhone} />
@@ -348,7 +357,7 @@ export function InstituteDetailPage() {
                 <Spec label="WhatsApp" value={offer.details.contact.whatsapp} />
               </dl>
             )}
-            {unlocked && offer.batches?.some(batch => batch.startDate) && (
+            {unlocked && offer?.batches?.some(batch => batch.startDate) && (
               <div className="mt-10">
                 <Overline>Batch start dates</Overline>
                 <dl className="mt-4">
@@ -358,7 +367,7 @@ export function InstituteDetailPage() {
                 </dl>
               </div>
             )}
-            {unlocked && offer.feeStructures && offer.feeStructures.length > 0 && (
+            {unlocked && offer?.feeStructures && offer.feeStructures.length > 0 && (
               <div className="mt-10">
                 <Overline>Fee structures</Overline>
                 <dl className="mt-4">
