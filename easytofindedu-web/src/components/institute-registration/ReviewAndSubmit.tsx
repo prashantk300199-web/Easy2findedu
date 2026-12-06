@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   Shield
 } from 'lucide-react';
+import { LEARNING_FEATURE_LABELS } from '../../lib/format';
 
 interface ReviewAndSubmitProps {
   formData: any;
@@ -110,6 +111,31 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
   };
 
   const completion = calculateCompletion();
+
+  /**
+   * The learning-experience options the owner ticked, as readable labels.
+   *
+   * A custom option's flag is stored flat under its own key, so the label
+   * has to come from the option's definition - the key alone would show
+   * "peerMentoring" instead of what the owner typed.
+   */
+  const reviewLearningFeatures: string[] = (() => {
+    const step6 = formData.step6;
+    if (!step6 || typeof step6 !== 'object') return [];
+    const custom = new Map<string, string>(
+      (Array.isArray(step6.customFeatures) ? step6.customFeatures : [])
+        .filter((c: any) => c && c.key)
+        .map((c: any): [string, string] => [c.key, c.label || c.key])
+    );
+    return Object.entries(step6)
+      .filter(([key, value]) => key !== 'customFeatures' && value === true)
+      .map(([key]) => custom.get(key) ?? LEARNING_FEATURE_LABELS[key] ?? key);
+  })();
+
+  // The safety & security measures the owner ticked in step 7.
+  const reviewSafetyMeasures = Array.isArray(formData.step7?.safetySecurity)
+    ? formData.step7.safetySecurity.filter(Boolean)
+    : [];
 
   const SectionCard = ({
     step,
@@ -336,6 +362,22 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
                     <InfoRow label="Category" value={course.category} />
                     <InfoRow label="Duration" value={`${course.duration} ${course.durationType}`} />
                     <InfoRow label="Mode" value={course.mode} />
+                    <InfoRow
+                      label="Booking Amount"
+                      value={
+                        course.fees?.registrationFee
+                          ? `₹${course.fees.registrationFee}`
+                          : undefined
+                      }
+                    />
+                    <InfoRow
+                      label="Total Payable"
+                      value={
+                        course.fees?.totalPayableAmount
+                          ? `₹${course.fees.totalPayableAmount}`
+                          : undefined
+                      }
+                    />
                   </div>
                 </div>
               ))}
@@ -369,20 +411,14 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
 
         {/* Step 6: Learning Experience */}
         <SectionCard step={6} title="Learning Experience" icon={BookOpen}>
-          {formData.step6 && Object.keys(formData.step6).length > 0 ? (
+          {reviewLearningFeatures.length > 0 ? (
             <div className="grid grid-cols-2 gap-3">
-              {Object.entries(formData.step6).map(([key, value]: [string, any]) => {
-                if (value === true) {
-                  const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                  return (
-                    <div key={key} className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-400" />
-                      <span className="text-cream-100 text-sm">{label}</span>
-                    </div>
-                  );
-                }
-                return null;
-              })}
+              {reviewLearningFeatures.map((label, idx) => (
+                <div key={`${label}-${idx}`} className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-400" />
+                  <span className="text-cream-100 text-sm">{label}</span>
+                </div>
+              ))}
             </div>
           ) : (
             <p className="text-cream-100/60 text-sm">No learning features selected</p>
@@ -402,6 +438,22 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
             </div>
           ) : (
             <p className="text-cream-100/60 text-sm">No facilities selected</p>
+          )}
+
+          {reviewSafetyMeasures.length > 0 && (
+            <div className="mt-5">
+              <span className="text-cream-100/60 text-sm block mb-2">
+                Safety &amp; Security:
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {reviewSafetyMeasures.map((measure: string, idx: number) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-gold-400" />
+                    <span className="text-cream-100 text-sm">{measure}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </SectionCard>
 
@@ -428,7 +480,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
 
         {/* Step 9: Fees */}
         <SectionCard step={9} title="Fees & Scholarships" icon={DollarSign}>
-          <InfoRow label="Registration Fee" value={formData.step9?.registrationFee} />
+          <InfoRow label="Booking Amount" value={formData.step9?.registrationFee} />
           <InfoRow label="Admission Fee" value={formData.step9?.admissionFee} />
           <InfoRow label="Course Fee" value={formData.step9?.courseFee} />
           <InfoRow label="Monthly Fee" value={formData.step9?.monthlyFee} />
