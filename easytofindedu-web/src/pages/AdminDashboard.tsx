@@ -1,3 +1,4 @@
+import { CourseDescriptionQueue } from './admin/CourseDescriptionQueue';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -482,6 +483,8 @@ export function AdminDashboard() {
     [requireLogin],
   );
 
+  const descriptionRequest = useCallback((path: string, init?: RequestInit) => adminApi(path, init, APP_API_BASE).catch(requireLogin), [requireLogin]);
+
   if (!token || !profile) {
     return (
       <LoginScreen
@@ -549,6 +552,7 @@ export function AdminDashboard() {
       {view === 'students' && <StudentsView onError={requireLogin} />}
       {view === 'analytics' && <AnalyticsView onError={requireLogin} />}
       {view === 'blogs' && <ContentAdminView key="blogs" kind="blogs" request={contentRequest} />}
+      {view === 'course-descriptions' && <CourseDescriptionQueue request={descriptionRequest} />}
       {view === 'master-courses' && <ContentAdminView key="courses" kind="courses" request={contentRequest} />}
       {view === 'scholarships' && <ScholarshipsAdminView />}
     </Shell>
@@ -569,6 +573,7 @@ type ViewKey =
   | 'students'
   | 'analytics'
   | 'blogs'
+  | 'course-descriptions'
   | 'master-courses'
   | 'scholarships';
 
@@ -707,6 +712,7 @@ function Shell({
     { key: 'students', label: 'Students', icon: GraduationCap },
     { key: 'blogs', label: 'Blogs', icon: FileText },
     { key: 'master-courses', label: 'Master Courses', icon: GraduationCap },
+    { key: 'course-descriptions', label: 'Description Suggestions', icon: FileText },
     { key: 'scholarships', label: 'Scholarships', icon: GraduationCap },
     { key: 'analytics', label: 'Analytics', icon: TrendingUp },
   ];
@@ -808,6 +814,7 @@ function getViewLabel(view: ViewKey): string {
       'analytics': 'Analytics',
       'blogs': 'Blogs',
       'master-courses': 'Master Courses',
+      'course-descriptions': 'Description Suggestions',
       'scholarships': 'Scholarships',
     } as Record<string, string>)[view] || 'Admin';
   }

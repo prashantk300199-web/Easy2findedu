@@ -152,7 +152,7 @@ export default function InstituteRegistration() {
       const data = await res.json();
       setFormData(prev => ({
         ...prev,
-        [`step${step}`]: stepData
+        [`step${step}`]: step === 4 ? data.data?.step4Courses ?? stepData : stepData
       }));
       return data;
     } catch (err: any) {

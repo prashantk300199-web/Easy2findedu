@@ -1,3 +1,4 @@
+import { CourseDescriptionPicker } from './CourseDescriptionPicker';
 import { useState, useMemo, useEffect } from 'react';
 import { Plus, Edit2, Trash2, BookOpen, X, Copy } from 'lucide-react';
 
@@ -19,6 +20,8 @@ interface Course {
   // land in `fees.totalPayableAmount` instead.
   totalFees: string;
   description: string;
+  masterCourseId?: string;
+  descriptionReview?: { status?: string; feedback?: string };
   certificationAvailable: boolean;
   certificateAuthority: string;
   trialAvailable: boolean;
@@ -211,7 +214,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
       ? data.courses.map((c: any) => {
           const { value, isCustom } = splitCategory(c?.category);
           return {
-            id: c?.id || Date.now().toString(),
+            id: c?.id || crypto.randomUUID(),
             name: c?.name || c?.courseName || '',
             category: value,
             categoryIsCustom: isCustom,
@@ -222,6 +225,8 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
               c?.totalFees ||
               (c?.fees?.totalPayableAmount ? String(c.fees.totalPayableAmount) : ''),
             description: c?.description || '',
+            masterCourseId: c?.masterCourseId,
+            descriptionReview: c?.descriptionReview,
             certificationAvailable: !!c?.certificationAvailable,
             certificateAuthority: c?.certificateAuthority || '',
             trialAvailable: !!c?.trialAvailable,
@@ -247,7 +252,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
         data.courses.map((c: any) => {
           const { value, isCustom } = splitCategory(c?.category);
           return {
-            id: c?.id || Date.now().toString(),
+            id: c?.id || crypto.randomUUID(),
             name: c?.name || c?.courseName || '',
             category: value,
             categoryIsCustom: isCustom,
@@ -256,6 +261,8 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
             eligibility: c?.eligibility || '',
             totalFees: c?.totalFees || '',
             description: c?.description || '',
+            masterCourseId: c?.masterCourseId,
+            descriptionReview: c?.descriptionReview,
             certificationAvailable: !!c?.certificationAvailable,
             certificateAuthority: c?.certificateAuthority || '',
             trialAvailable: !!c?.trialAvailable,
@@ -353,6 +360,8 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
       eligibility: course.eligibility,
       totalFees: course.totalFees,
       description: course.description,
+      masterCourseId: course.masterCourseId,
+      descriptionReview: course.descriptionReview,
       certificationAvailable: course.certificationAvailable,
       certificateAuthority: course.certificateAuthority,
       trialAvailable: course.trialAvailable,
@@ -414,7 +423,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
     if (validate()) {
       const newCourse: Course = {
         ...currentCourse,
-        id: editingIndex !== null ? courses[editingIndex].id : Date.now().toString()
+        id: editingIndex !== null ? courses[editingIndex].id : crypto.randomUUID()
       };
 
       if (editingIndex !== null) {
@@ -462,6 +471,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
       // canonical copy lives on `fees.totalPayableAmount`.
       totalFees: fees.totalPayableAmount || c.totalFees,
       description: c.description,
+      masterCourseId: c.masterCourseId,
       certificationAvailable: c.certificationAvailable,
       certificateAuthority: c.certificateAuthority,
       trialAvailable: c.trialAvailable,
@@ -818,8 +828,26 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
             {/* Course Description */}
             <div>
               <label className="block text-sm font-semibold text-cream-100 mb-2">Course Description</label>
+              <CourseDescriptionPicker onSelect={template => setCurrentCourse(course => ({
+                ...course,
+                name: course.name || template.courseName,
+                masterCourseId: template._id,
+                description: template.standardDescription || course.description,
+                descriptionReview: undefined,
+              }))} />
+              {currentCourse.masterCourseId && (
+                <button type="button" className="mb-2 text-xs text-gold-400 underline"
+                  onClick={() => setCurrentCourse(course => ({ ...course, masterCourseId: undefined }))}>
+                  Unlink master course
+                </button>
+              )}
+              {currentCourse.descriptionReview?.status === 'pending' && <p className="mb-2 text-sm text-gold-400">Description awaiting admin review.</p>}
+              {currentCourse.descriptionReview?.status === 'changes_requested' && (
+                <p className="mb-2 text-sm text-gold-400">Changes requested. {currentCourse.descriptionReview.feedback}</p>
+              )}
               <textarea
                 name="description"
+                maxLength={3000}
                 value={currentCourse.description}
                 onChange={handleChange}
                 rows={3}

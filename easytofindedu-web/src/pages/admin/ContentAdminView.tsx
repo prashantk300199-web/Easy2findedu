@@ -35,6 +35,7 @@ const blogFields: Field[] = [
 
 const courseFields: Field[] = [
   { name: 'courseName', label: 'Course name', required: true },
+  { name: 'standardDescription', label: 'Standard description', type: 'textarea', maxLength: 3000 },
   { name: 'fullForm', label: 'Full form' },
   { name: 'degreeType', label: 'Degree type', options: ['UG', 'PG', 'Diploma', 'Ph.D', 'Certificate'] },
   { name: 'stream', label: 'Stream', required: true },
@@ -148,6 +149,7 @@ export function ContentAdminView({ kind, request }: { kind: 'blogs' | 'courses';
       const list = (name: string) => value(name).split(/\r?\n/).map(item => item.trim()).filter(Boolean);
       const body = isBlog ? form : JSON.stringify({
         courseName: value('courseName'),
+        standardDescription: value('standardDescription'),
         fullForm: value('fullForm'),
         degreeType: value('degreeType'),
         stream: value('stream'),
