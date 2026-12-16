@@ -1,3 +1,4 @@
+import { ListingOffers } from '../components/ListingOffers';
 import { Link, useParams } from 'react-router-dom';
 import { fetchCollege } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
@@ -118,6 +119,7 @@ export function CollegeDetailPage() {
 
           <Figure src={getCollegeImage(college)} alt={college.name} name={college.name} ratio="aspect-square" />
         </header>
+        <ListingOffers key={college._id} kind="college" listingId={college._id} />
 
         {stats.length > 0 && (
           <dl className="mt-16 grid grid-cols-2 gap-y-10 border-t border-cream-300 pt-10 sm:grid-cols-4">

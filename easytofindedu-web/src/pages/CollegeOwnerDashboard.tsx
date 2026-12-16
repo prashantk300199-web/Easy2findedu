@@ -1,3 +1,4 @@
+import { OwnerListingOffers } from '../components/ListingOffers';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -202,6 +203,7 @@ export default function CollegeOwnerDashboard() {
       style={{ backgroundColor: '#050912' }}
     >
       <div className="max-w-6xl mx-auto px-6 py-12">
+        <OwnerListingOffers kind="college" />
         {/* Hero */}
         <div className="border-b border-night-800 pb-8 mb-10 flex items-end justify-between gap-4 flex-wrap">
           <div>

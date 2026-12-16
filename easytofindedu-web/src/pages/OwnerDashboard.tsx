@@ -1,3 +1,4 @@
+import { OwnerListingOffers } from '../components/ListingOffers';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -660,7 +661,7 @@ export function OwnerDashboard() {
     <div className="flex min-h-screen bg-cream-100">
       <Sidebar view={view} setView={setView} />
       <main className="flex-1 p-8">
-        {view === 'hostels' && <MyHostels />}
+        {view === 'hostels' && <><MyHostels /><OwnerListingOffers kind="hostel" /></>}
         {view === 'bookings' && <Bookings />}
         {view === 'profile' && <Profile />}
       </main>

@@ -1,3 +1,4 @@
+import { OwnerListingOffers } from '../components/ListingOffers';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -156,6 +157,7 @@ export default function InstituteOwnerDashboard() {
 
   return (
     <div className="min-h-screen bg-night-950">
+      <div className="max-w-page mx-auto px-6 md:px-12 pt-4"><OwnerListingOffers kind="institute" /></div>
       {/* Header */}
       <div className="max-w-page mx-auto px-6 md:px-12 pt-12 md:pt-16">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-10 border-b border-night-700">

@@ -1,3 +1,4 @@
+import { ListingOffers } from '../components/ListingOffers';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchHostel, fetchHostels } from '../lib/api';
@@ -656,6 +657,7 @@ export function HostelDetailPage() {
             ) : null}
           </dl>
         </header>
+        <ListingOffers key={hostel._id} kind="hostel" listingId={hostel._id} />
 
         {/* Photo gallery */}
         {photos.length > 0 && (

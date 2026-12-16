@@ -1,3 +1,4 @@
+import { ListingOffers } from '../components/ListingOffers';
 import { CashbackStatus } from '../components/CashbackStatus';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -149,6 +150,7 @@ export function InstituteDetailPage() {
           </dl>
         </header>
 
+        <ListingOffers key={institute._id} kind="institute" listingId={institute._id} />
         <Gallery institute={institute} />
         {!!institute.achievementPhotos?.length && (
           <section className="mt-10">
