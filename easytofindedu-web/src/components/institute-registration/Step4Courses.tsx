@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { CourseDescriptionPicker } from './CourseDescriptionPicker';
 import { useState, useMemo, useEffect } from 'react';
 import { Plus, Edit2, Trash2, BookOpen, X, Copy } from 'lucide-react';
@@ -845,7 +846,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
               {currentCourse.descriptionReview?.status === 'changes_requested' && (
                 <p className="mb-2 text-sm text-gold-400">Changes requested. {currentCourse.descriptionReview.feedback}</p>
               )}
-              <textarea
+              <VoiceTextarea
                 name="description"
                 maxLength={3000}
                 value={currentCourse.description}
@@ -933,7 +934,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-cream-100 mb-2">Course Outcomes</label>
-                <textarea
+                <VoiceTextarea
                   name="outcomes"
                   value={currentCourse.outcomes}
                   onChange={handleChange}
@@ -945,7 +946,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
 
               <div>
                 <label className="block text-sm font-semibold text-cream-100 mb-2">Skills Learned</label>
-                <textarea
+                <VoiceTextarea
                   name="skills"
                   value={currentCourse.skills}
                   onChange={handleChange}

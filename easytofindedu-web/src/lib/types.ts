@@ -37,6 +37,7 @@ export interface Institute {
   logo?: CloudinaryImage;
   coverImage?: CloudinaryImage;
   galleryImages?: CloudinaryImage[];
+  achievementPhotos?: string[];
   establishedYear?: number;
   instituteAge?: number;
   directorName?: string;

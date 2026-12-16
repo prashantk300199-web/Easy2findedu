@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState } from 'react';
 import { DollarSign, Award, CreditCard, FileText, Info } from 'lucide-react';
 
@@ -96,7 +97,7 @@ export default function Step7FeesScholarships({ data, onNext, onBack, onSaveDraf
                 <label className="block text-sm font-semibold text-cream-100 mb-2">
                   Scholarship Details
                 </label>
-                <textarea
+                <VoiceTextarea
                   name="scholarshipDetails"
                   value={formData.scholarshipDetails}
                   onChange={handleChange}
@@ -174,7 +175,7 @@ export default function Step7FeesScholarships({ data, onNext, onBack, onSaveDraf
               <label className="block text-sm font-semibold text-cream-100 mb-2">
                 Refund Policy
               </label>
-              <textarea
+              <VoiceTextarea
                 name="refundPolicy"
                 value={formData.refundPolicy}
                 onChange={handleChange}
@@ -188,7 +189,7 @@ export default function Step7FeesScholarships({ data, onNext, onBack, onSaveDraf
               <label className="block text-sm font-semibold text-cream-100 mb-2">
                 Cancellation Policy
               </label>
-              <textarea
+              <VoiceTextarea
                 name="cancellationPolicy"
                 value={formData.cancellationPolicy}
                 onChange={handleChange}

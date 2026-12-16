@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2, Upload, X } from 'lucide-react';
 import { uploadDraftFile, isBlobUrl } from '../../lib/upload';
@@ -111,7 +112,7 @@ export default function Step4Courses({ data, onNext, onBack, onSaveDraft, loadin
 
             <div>
               <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">Description</label>
-              <textarea
+              <VoiceTextarea
                 value={c.description}
                 onChange={(e) => update(i, 'description', e.target.value)}
                 rows={2}

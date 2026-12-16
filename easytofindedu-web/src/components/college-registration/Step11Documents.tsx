@@ -73,7 +73,7 @@ export default function Step11Documents({ data, onNext, onBack, onSaveDraft, loa
   return (
     <div className="bg-night-800 border border-night-700 p-8 rounded-lg shadow-2xl">
       <h2 className="font-display text-3xl text-white mb-2">Official Documents</h2>
-      <p className="text-white/70 mb-8">Upload verification documents. These are private and only visible to admins.</p>
+      <p className="text-white/70 mb-8">Verification documents are optional. You can continue without uploading them.</p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {docs.map((d, i) => (

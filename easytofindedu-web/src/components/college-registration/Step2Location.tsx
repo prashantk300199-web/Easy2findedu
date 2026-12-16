@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState, useEffect, useRef } from 'react';
 
 interface StepProps {
@@ -70,7 +71,7 @@ export default function Step2Location({ data, onNext, onBack, onSaveDraft, loadi
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
           <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">Full Address *</label>
-          <textarea
+          <VoiceTextarea
             name="fullAddress"
             value={formData.fullAddress}
             onChange={handleChange}
@@ -101,13 +102,13 @@ export default function Step2Location({ data, onNext, onBack, onSaveDraft, loadi
           </div>
           <div className="mt-4">
             <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">Campus Description</label>
-            <textarea
+            <VoiceTextarea
               name="campusDescription"
               value={formData.campusDescription}
               onChange={handleChange}
               rows={3}
               className="w-full bg-night-900 border border-night-700 text-white p-3 focus:border-gold-500 focus:outline-none"
-              placeholder="Short description of your campus"
+              placeholder="Campus facilities, setting, or other details"
             />
           </div>
         </div>

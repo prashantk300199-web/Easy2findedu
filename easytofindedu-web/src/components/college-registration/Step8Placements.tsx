@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState, useEffect, useRef } from 'react';
 import { Upload, X } from 'lucide-react';
 import { uploadDraftFile } from '../../lib/upload';
@@ -117,7 +118,7 @@ export default function Step8Placements({ data, onNext, onBack, onSaveDraft, loa
 
         <div>
           <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">Placement Description</label>
-          <textarea
+          <VoiceTextarea
             name="placementDescription"
             value={formData.placementDescription}
             onChange={handleChange}

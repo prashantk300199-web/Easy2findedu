@@ -56,19 +56,6 @@ export function Step1BasicInfo({
         </select>
       </div>
 
-      {/* Description */}
-      <div>
-        <label className="mb-2 block text-sm font-semibold text-ink-600">Description *</label>
-        <textarea
-          value={formData.description}
-          onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-          placeholder="Describe your hostel — facilities, environment, nearby landmarks..."
-          rows={4}
-          className="w-full rounded-xl border border-cream-400 bg-cream-50 px-4 py-3 text-ink focus:border-gold-700 focus:outline-none focus:ring-2 focus:ring-gold-700/20"
-          required
-        />
-      </div>
-
       {/* Notice Period & Total Beds */}
       <div className="grid gap-4 md:grid-cols-2">
         <div>

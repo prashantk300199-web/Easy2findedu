@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
@@ -95,7 +96,7 @@ function Textarea({ label, value, onChange, rows = 2, required = true }: any) {
   return (
     <div>
       <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">{label}</label>
-      <textarea value={value || ''} onChange={(e) => onChange(e.target.value)} rows={rows} required={required}
+      <VoiceTextarea value={value || ''} onChange={(e) => onChange(e.target.value)} rows={rows} required={required}
         className="w-full bg-night-900 border border-night-700 text-white p-3 focus:border-gold-500 focus:outline-none" />
     </div>
   );

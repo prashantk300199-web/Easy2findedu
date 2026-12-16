@@ -1388,20 +1388,18 @@ function InstituteReviewView({
 
       {/* Action bar — always visible, scrolls into view */}
       {/* Documents-missing warning — shown when the previews are blob URLs or the
-          file URLs were never persisted. Approval will be blocked by the backend. */}
+          file URLs were never persisted. */}
       {(() => {
         const logoBlob = app.step1InstituteInfo?.logoPreview?.startsWith('blob:');
         const idBlob = app.step14Verification?.idProofPreview?.startsWith('blob:');
         const regBlob = app.step14Verification?.registrationDocPreview?.startsWith('blob:');
         const noLogoFile = !app.step1InstituteInfo?.logoFile;
-        const noIdFile = !app.step14Verification?.idProofFile;
-        const noRegFile = !app.step14Verification?.registrationDocFile;
-        const anyMissing = logoBlob || idBlob || regBlob || noLogoFile || noIdFile || noRegFile;
+        const anyMissing = logoBlob || idBlob || regBlob || noLogoFile;
         if (!anyMissing) return null;
         const missing: string[] = [];
         if (logoBlob || noLogoFile) missing.push('Institute logo');
-        if (idBlob || noIdFile) missing.push('Government ID proof');
-        if (regBlob || noRegFile) missing.push('Registration document');
+        if (idBlob) missing.push('Government ID proof');
+        if (regBlob) missing.push('Registration document');
         return (
           <div className="border border-wine/40 bg-wine/5 p-4 sm:p-5 flex items-start gap-3">
             <AlertCircle size={18} className="text-wine flex-shrink-0 mt-0.5" />
@@ -1412,8 +1410,7 @@ function InstituteReviewView({
                 <span className="text-cream-100">{missing.join(', ')}</span>.
               </p>
               <p className="mt-1 text-xs text-cream-100/50 break-words">
-                Approve will be rejected by the server. Use "Request Changes"
-                to ask the applicant to re-upload.
+                Use "Request Changes" if you need the applicant to re-upload a file.
               </p>
             </div>
           </div>
@@ -1461,7 +1458,7 @@ function InstituteReviewView({
                 ['Website', app.step1InstituteInfo?.websiteUrl, 'link'],
                 ['Total branches', app.step1InstituteInfo?.totalBranches],
                 ['Total students', app.step1InstituteInfo?.totalStudents],
-                ['About', app.step1InstituteInfo?.about],
+                ['Listing description', app.step1InstituteInfo?.about],
               ]}
             />
             {Array.isArray(app.step1InstituteInfo?.additionalOwners) && app.step1InstituteInfo.additionalOwners.length > 0 && (
@@ -1722,6 +1719,18 @@ function InstituteReviewView({
               </ApplicationStepSection>
 
               <ApplicationStepSection step={13} label={STEP_LABELS[12]}>
+                {!!app.step13Gallery?.achievementPhotos?.length && (
+                  <div className="mb-4">
+                    <h3 className="mb-2 text-sm text-cream-100">Achievement photos</h3>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {app.step13Gallery.achievementPhotos.map((url: string, index: number) => (
+                        <a key={`${url}-${index}`} href={url} target="_blank" rel="noreferrer">
+                          <img src={url} alt={`Achievement ${index + 1}`} className="h-24 w-full object-cover" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <DataGrid
                   items={[
                     ['Website', app.step13Gallery?.website, 'link'],
@@ -3910,7 +3919,7 @@ function CollegeReviewView({
         <FieldValue label="Institution Type" value={s1.institutionType} />
         <FieldValue label="Ownership" value={s1.ownershipType} />
         <FieldValue label="Established" value={s1.establishedYear} />
-        <FieldValue label="About" value={s1.about} />
+        <FieldValue label="Listing description" value={s1.about} />
         <FieldValue label="Website" value={s1.website} />
         <FieldValue label="Contact Email" value={s1.contactEmail} />
         <FieldValue label="Contact Phone" value={s1.contactPhone} />

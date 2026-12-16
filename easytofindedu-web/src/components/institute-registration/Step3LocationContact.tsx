@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState } from 'react';
 import { MapPin, Phone, Mail } from 'lucide-react';
 
@@ -230,7 +231,7 @@ export default function Step3LocationContact({ data, onNext, onBack, onSaveDraft
               <label className="block text-sm font-semibold text-cream-100 mb-2">
                 Complete Address <span className="text-red-400">*</span>
               </label>
-              <textarea
+              <VoiceTextarea
                 name="fullAddress"
                 value={formData.fullAddress}
                 onChange={handleChange}

@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { Map, Clock, ShieldCheck, Trash2, X, PlusCircle } from 'lucide-react';
 import type { FormData } from '../../lib/hostelFormTypes';
 
@@ -220,11 +221,10 @@ export function Step4NearbyRules({ formData, setFormData, customRuleInput, setCu
           <div>
             <label className="mb-2 block text-sm font-semibold text-ink-600">Custom Rules</label>
             <div className="flex gap-2">
-              <input
-                type="text"
+              <VoiceTextarea
+                rows={2} aria-label="Custom hostel rule"
                 value={customRuleInput}
                 onChange={(e) => setCustomRuleInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomRule())}
                 placeholder="Add custom rule..."
                 className="flex-1 rounded-xl border border-cream-400 bg-white px-4 py-2 text-sm text-ink focus:border-gold-700 focus:outline-none"
               />

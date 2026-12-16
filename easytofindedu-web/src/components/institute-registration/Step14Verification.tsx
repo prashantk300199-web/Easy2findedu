@@ -225,14 +225,6 @@ export default function Step11Verification({ data, onNext, onBack, onSaveDraft, 
       newErrors.designation = 'Designation is required';
     }
 
-    if (!formData.idProofFile) {
-      newErrors.idProof = 'Government ID proof is required. Please wait for the upload to complete.';
-    }
-
-    if (!formData.registrationDocFile) {
-      newErrors.registrationDoc = 'Institute registration document is required. Please wait for the upload to complete.';
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -336,7 +328,7 @@ export default function Step11Verification({ data, onNext, onBack, onSaveDraft, 
   return (
     <div className="bg-night-800 border border-night-700 p-8 rounded-lg shadow-2xl">
       <h2 className="font-display text-3xl text-cream-100 mb-2">Verification</h2>
-      <p className="text-cream-100/60 mb-8">Provide verification documents for admin approval</p>
+      <p className="text-cream-100/60 mb-8">Add optional verification documents for admin review.</p>
 
       {/* Privacy Notice */}
       <div className="bg-gold-900/20 border border-gold-500/30 rounded-lg p-5 mb-6">
@@ -345,7 +337,7 @@ export default function Step11Verification({ data, onNext, onBack, onSaveDraft, 
           <div>
             <h4 className="font-semibold text-gold-400 mb-1">Privacy & Security</h4>
             <p className="text-sm text-cream-100/70">
-              All verification documents are kept <strong>strictly confidential</strong> and are accessible only to authorized admin users.
+              Verification uploads are optional and are reviewed by the admin team.
               These documents will never be publicly visible or shared with third parties.
             </p>
           </div>
@@ -400,7 +392,7 @@ export default function Step11Verification({ data, onNext, onBack, onSaveDraft, 
             {renderFileUpload(
               'idProof',
               'Government / Official ID Proof (Aadhaar, PAN, Passport, etc.)',
-              true,
+              false,
               formData.idProofFile,
               formData.idProofPreview
             )}
@@ -408,7 +400,7 @@ export default function Step11Verification({ data, onNext, onBack, onSaveDraft, 
             {renderFileUpload(
               'registrationDoc',
               'Authorization / Institute Registration Document',
-              true,
+              false,
               formData.registrationDocFile,
               formData.registrationDocPreview
             )}

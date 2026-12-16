@@ -59,7 +59,6 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
     // Step 1 required fields
     if (!formData.step1?.instituteName) missing.push('Institute Name');
     if (!formData.step1?.logoPreview) missing.push('Institute Logo');
-    if (!formData.step1?.about) missing.push('Short Description');
 
     // Step 2 required fields
     if (!formData.step2?.primaryCategory) missing.push('Primary Category');
@@ -80,7 +79,6 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
     // Step 14 required fields
     if (!formData.step14?.ownerName) missing.push('Authorized Representative Name');
     if (!formData.step14?.designation) missing.push('Representative Designation');
-    if (!formData.step14?.idProofPreview) missing.push('Government ID Proof');
 
     return { missing, isReady: missing.length === 0 };
   };

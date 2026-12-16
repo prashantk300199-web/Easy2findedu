@@ -308,12 +308,6 @@ export default function Step1InstituteInfo({ data, onNext, onSaveDraft, loading 
       newErrors.instituteType = 'Select at least one institute type';
     }
 
-    if (!formData.about.trim()) {
-      newErrors.about = 'Short description is required';
-    } else if (formData.about.length > 200) {
-      newErrors.about = 'Description must be 200 characters or less';
-    }
-
     // Every branch needs a name - the branch-specific details are optional.
     const unnamed = formData.branches.some((b) => !b.branchName.trim());
     if (unnamed) {
@@ -464,28 +458,6 @@ export default function Step1InstituteInfo({ data, onNext, onSaveDraft, loading 
           </div>
 
           {errors.instituteType && <p className="text-red-400 text-sm mt-2">{errors.instituteType}</p>}
-        </div>
-
-        {/* Short Description */}
-        <div>
-          <label className="block text-sm font-semibold text-cream-100 mb-2">
-            Short Description <span className="text-red-400">*</span>
-          </label>
-          <textarea
-            name="about"
-            value={formData.about}
-            onChange={handleChange}
-            rows={3}
-            maxLength={200}
-            placeholder="Brief description of your institute (max 200 characters)"
-            className={`w-full px-4 py-3 bg-night-900 border rounded-lg text-cream-100 placeholder:text-cream-100/40 focus:ring-2 focus:ring-gold-500 focus:border-gold-500 transition-all ${
-              errors.about ? 'border-red-500' : 'border-night-700'
-            }`}
-          />
-          <div className="flex justify-between items-center mt-1">
-            {errors.about && <p className="text-red-400 text-sm">{errors.about}</p>}
-            <p className="text-cream-100/50 text-sm ml-auto">{formData.about.length}/200</p>
-          </div>
         </div>
 
         {/* Established Year */}

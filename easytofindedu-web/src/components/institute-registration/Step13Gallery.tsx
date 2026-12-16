@@ -12,6 +12,7 @@ interface Step10Props {
 
 export default function Step10Gallery({ data, onNext, onBack, onSaveDraft, loading }: Step10Props) {
   const [formData, setFormData] = useState({
+    achievementPhotos: (data?.achievementPhotos || []) as string[],
     galleryFiles: data?.galleryFiles || [],
     galleryPreviews: data?.galleryPreviews || [],
     videoUrl: data?.videoUrl || '',
@@ -24,6 +25,29 @@ export default function Step10Gallery({ data, onNext, onBack, onSaveDraft, loadi
 
   const [errors, setErrors] = useState<any>({});
   const [uploading, setUploading] = useState(false);
+
+  async function uploadAchievements(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+    if (files.length + formData.achievementPhotos.length > 12 ||
+      files.some(file => !/^image\/(jpeg|png|webp|gif)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
+      setErrors((prev: any) => ({ ...prev, achievements: 'Choose up to 12 JPG, PNG, WebP or GIF images under 5 MB each.' }));
+      return;
+    }
+    setUploading(true);
+    setErrors((prev: any) => ({ ...prev, achievements: '' }));
+    try {
+      for (const file of files) {
+        const url = await uploadDraftFile({ file, stepNumber: 13, fieldName: 'achievementPhotos' });
+        setFormData(prev => ({ ...prev, achievementPhotos: [...prev.achievementPhotos, url] }));
+      }
+    } catch (error) {
+      setErrors((prev: any) => ({ ...prev, achievements: error instanceof Error ? error.message : 'Upload failed.' }));
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -182,6 +206,25 @@ export default function Step10Gallery({ data, onNext, onBack, onSaveDraft, loadi
       <p className="text-cream-100/60 mb-8">Showcase your institute and connect on social media</p>
 
       <form onSubmit={handleSubmit} className="space-y-8">
+        <section className="space-y-3">
+          <h3 className="font-display text-xl text-cream-100">Achievement photos</h3>
+          <p className="text-sm text-cream-100/60">Add awards, competition results, or other institute achievements.</p>
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif"
+            aria-label="Upload achievement photos" onChange={uploadAchievements} disabled={uploading || loading} />
+          {errors.achievements && <p role="alert" className="text-red-400 text-sm">{errors.achievements}</p>}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {formData.achievementPhotos.map((url, index) => (
+              <div key={`${url}-${index}`}>
+                <img src={url} alt={`Achievement ${index + 1}`} className="h-24 w-full rounded object-cover" />
+                <button type="button" className="min-h-11 text-sm underline" disabled={uploading}
+                  onClick={() => setFormData(prev => ({ ...prev, achievementPhotos: prev.achievementPhotos.filter((_, i) => i !== index) }))}>
+                  Remove photo {index + 1}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Institute Gallery */}
         <div>
           <h3 className="text-xl font-semibold text-cream-100 mb-4 flex items-center gap-2">

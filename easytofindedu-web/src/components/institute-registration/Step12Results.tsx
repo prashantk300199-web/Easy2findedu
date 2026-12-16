@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Award, AlertCircle } from 'lucide-react';
 
@@ -432,7 +433,7 @@ const Step12Results: React.FC<Step12ResultsProps> = ({ data, onChange, onNext, o
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Awards & Recognition
               </label>
-              <textarea
+              <VoiceTextarea
                 value={otherData.awards}
                 onChange={(e) => handleOtherDataChange('awards', e.target.value)}
                 rows={3}
@@ -445,7 +446,7 @@ const Step12Results: React.FC<Step12ResultsProps> = ({ data, onChange, onNext, o
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Competition Wins
               </label>
-              <textarea
+              <VoiceTextarea
                 value={otherData.competitionWins}
                 onChange={(e) => handleOtherDataChange('competitionWins', e.target.value)}
                 rows={3}
@@ -458,7 +459,7 @@ const Step12Results: React.FC<Step12ResultsProps> = ({ data, onChange, onNext, o
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Student Achievements
               </label>
-              <textarea
+              <VoiceTextarea
                 value={otherData.studentAchievements}
                 onChange={(e) => handleOtherDataChange('studentAchievements', e.target.value)}
                 rows={3}
@@ -471,7 +472,7 @@ const Step12Results: React.FC<Step12ResultsProps> = ({ data, onChange, onNext, o
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Success Stories
               </label>
-              <textarea
+              <VoiceTextarea
                 value={otherData.successStories}
                 onChange={(e) => handleOtherDataChange('successStories', e.target.value)}
                 rows={4}
@@ -484,7 +485,7 @@ const Step12Results: React.FC<Step12ResultsProps> = ({ data, onChange, onNext, o
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Certifications Awarded
               </label>
-              <textarea
+              <VoiceTextarea
                 value={otherData.certifications}
                 onChange={(e) => handleOtherDataChange('certifications', e.target.value)}
                 rows={3}

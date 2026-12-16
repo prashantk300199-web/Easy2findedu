@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState } from 'react';
 import { CheckSquare, Square } from 'lucide-react';
 
@@ -277,7 +278,7 @@ export default function Step5Facilities({ data, onNext, onBack, onSaveDraft, loa
           </label>
 
           {showOther && (
-            <textarea
+            <VoiceTextarea
               value={otherFacilities}
               onChange={(e) => setOtherFacilities(e.target.value)}
               rows={4}

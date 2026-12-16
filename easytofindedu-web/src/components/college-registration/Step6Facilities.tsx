@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState, useEffect, useRef } from 'react';
 
 interface StepProps {
@@ -84,7 +85,7 @@ export default function Step6Facilities({ data, onNext, onBack, onSaveDraft, loa
 
         <div>
           <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">Other Facilities</label>
-          <textarea
+          <VoiceTextarea
             value={formData.otherFacilities}
             onChange={(e) => setFormData((p) => ({ ...p, otherFacilities: e.target.value }))}
             rows={3}

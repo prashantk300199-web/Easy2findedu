@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState } from 'react';
 import { Briefcase, TrendingUp, Award, Users } from 'lucide-react';
 
@@ -129,7 +130,7 @@ export default function Step9Career({ data, onNext, onBack, onSaveDraft, loading
               <label className="block text-sm font-semibold text-cream-100 mb-2">
                 Top Recruiters
               </label>
-              <textarea
+              <VoiceTextarea
                 name="topRecruiters"
                 value={formData.topRecruiters}
                 onChange={handleChange}
@@ -143,7 +144,7 @@ export default function Step9Career({ data, onNext, onBack, onSaveDraft, loading
               <label className="block text-sm font-semibold text-cream-100 mb-2">
                 Industry Partners
               </label>
-              <textarea
+              <VoiceTextarea
                 name="industryPartners"
                 value={formData.industryPartners}
                 onChange={handleChange}
@@ -212,7 +213,7 @@ export default function Step9Career({ data, onNext, onBack, onSaveDraft, loading
             <label className="block text-sm font-semibold text-cream-100 mb-2">
               Career Outcomes
             </label>
-            <textarea
+            <VoiceTextarea
               name="careerOutcomes"
               value={formData.careerOutcomes}
               onChange={handleChange}

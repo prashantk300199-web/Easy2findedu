@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, Info } from 'lucide-react';
 
@@ -170,7 +171,7 @@ const Step11Career: React.FC<Step11CareerProps> = ({ data, onChange, onNext, onB
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Top Recruiters
               </label>
-              <textarea
+              <VoiceTextarea
                 value={careerData.topRecruiters}
                 onChange={(e) => handleInputChange('topRecruiters', e.target.value)}
                 rows={3}
@@ -183,7 +184,7 @@ const Step11Career: React.FC<Step11CareerProps> = ({ data, onChange, onNext, onB
               <label className="block text-sm font-medium text-cream-100 mb-2">
                 Industry Partners
               </label>
-              <textarea
+              <VoiceTextarea
                 value={careerData.industryPartners}
                 onChange={(e) => handleInputChange('industryPartners', e.target.value)}
                 rows={3}
@@ -240,7 +241,7 @@ const Step11Career: React.FC<Step11CareerProps> = ({ data, onChange, onNext, onB
         <label className="block text-sm font-medium text-cream-100 mb-2">
           Career Outcomes & Success Stories
         </label>
-        <textarea
+        <VoiceTextarea
           value={careerData.careerOutcomes}
           onChange={(e) => handleInputChange('careerOutcomes', e.target.value)}
           rows={5}

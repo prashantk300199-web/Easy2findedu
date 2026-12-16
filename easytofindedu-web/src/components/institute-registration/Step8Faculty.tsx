@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, Users, Upload, X } from 'lucide-react';
 import { uploadDraftFile, isBlobUrl } from '../../lib/upload';
@@ -314,7 +315,7 @@ export default function Step6Faculty({ data, onNext, onBack, onSaveDraft, loadin
             <label className="block text-sm font-semibold text-cream-100 mb-2">
               Student Support
             </label>
-            <textarea
+            <VoiceTextarea
               name="studentSupport"
               value={formData.studentSupport}
               onChange={handleChange}
@@ -569,7 +570,7 @@ export default function Step6Faculty({ data, onNext, onBack, onSaveDraft, loadin
                   <label className="block text-sm font-semibold text-cream-100 mb-2">
                     Certifications
                   </label>
-                  <textarea
+                  <VoiceTextarea
                     name="certifications"
                     value={currentTrainer.certifications}
                     onChange={handleTrainerChange}
@@ -584,7 +585,7 @@ export default function Step6Faculty({ data, onNext, onBack, onSaveDraft, loadin
                   <label className="block text-sm font-semibold text-cream-100 mb-2">
                     Achievements
                   </label>
-                  <textarea
+                  <VoiceTextarea
                     name="achievements"
                     value={currentTrainer.achievements}
                     onChange={handleTrainerChange}
@@ -599,7 +600,7 @@ export default function Step6Faculty({ data, onNext, onBack, onSaveDraft, loadin
                   <label className="block text-sm font-semibold text-cream-100 mb-2">
                     Bio
                   </label>
-                  <textarea
+                  <VoiceTextarea
                     name="bio"
                     value={currentTrainer.bio}
                     onChange={handleTrainerChange}

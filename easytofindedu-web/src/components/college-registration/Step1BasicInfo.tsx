@@ -112,8 +112,6 @@ export default function Step1BasicInfo({ data, onNext, onSaveDraft, loading }: S
     const newErrors: any = {};
     if (!formData.collegeName.trim()) newErrors.collegeName = 'College name is required';
     if (!formData.institutionType) newErrors.institutionType = 'Institution type is required';
-    if (!formData.about.trim()) newErrors.about = 'About is required';
-    if (formData.about.length > 1000) newErrors.about = 'Max 1000 characters';
     if (!formData.logoFile) newErrors.logo = 'Logo is required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -148,20 +146,6 @@ export default function Step1BasicInfo({ data, onNext, onSaveDraft, loading }: S
         </div>
 
         <SelectField label="Ownership Type" name="ownershipType" value={formData.ownershipType} onChange={handleChange} options={OWNERSHIP_TYPES} required={false} />
-
-        <div>
-          <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">About College *</label>
-          <textarea
-            name="about"
-            value={formData.about}
-            onChange={handleChange}
-            rows={4}
-            maxLength={1000}
-            placeholder="Brief description of your college (max 1000 characters)"
-            className="w-full bg-night-900 border border-night-700 text-white p-3 focus:border-gold-500 focus:outline-none"
-          />
-          {errors.about && <p className="text-red-400 text-sm mt-1">{errors.about}</p>}
-        </div>
 
         <Field label="College Website" name="website" value={formData.website} onChange={handleChange} placeholder="https://" required={false} />
         <Field label="Official Contact Email" name="contactEmail" type="email" value={formData.contactEmail} onChange={handleChange} required={false} />

@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState } from 'react';
 import { Calendar, Users, FileCheck, Phone } from 'lucide-react';
 
@@ -132,7 +133,7 @@ export default function Step8Admission({ data, onNext, onBack, onSaveDraft, load
           <label className="block text-sm font-semibold text-cream-100 mb-2">
             Admission Process
           </label>
-          <textarea
+          <VoiceTextarea
             name="admissionProcess"
             value={formData.admissionProcess}
             onChange={handleChange}
@@ -250,7 +251,7 @@ export default function Step8Admission({ data, onNext, onBack, onSaveDraft, load
               <label className="block text-sm font-semibold text-cream-100 mb-2">
                 Required Documents
               </label>
-              <textarea
+              <VoiceTextarea
                 name="requiredDocuments"
                 value={formData.requiredDocuments}
                 onChange={handleChange}

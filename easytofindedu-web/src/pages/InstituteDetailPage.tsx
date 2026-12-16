@@ -150,6 +150,16 @@ export function InstituteDetailPage() {
         </header>
 
         <Gallery institute={institute} />
+        {!!institute.achievementPhotos?.length && (
+          <section className="mt-10">
+            <Overline>Achievements</Overline>
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {institute.achievementPhotos.map((url, index) => (
+                <Figure key={`${url}-${index}`} src={url} alt={`Institute achievement ${index + 1}`} name={institute.name} />
+              ))}
+            </div>
+          </section>
+        )}
       </Section>
 
       <Section>

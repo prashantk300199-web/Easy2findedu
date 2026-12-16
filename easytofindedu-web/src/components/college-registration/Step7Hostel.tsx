@@ -1,3 +1,4 @@
+import { VoiceTextarea } from '../VoiceTextarea';
 import { useState, useEffect, useRef } from 'react';
 
 interface StepProps {
@@ -146,7 +147,7 @@ function Textarea({ label, name, value, onChange, rows = 3, placeholder, require
   return (
     <div>
       <label className="block text-[11px] uppercase tracking-overline text-[#B39055] mb-2">{label}</label>
-      <textarea name={name} value={value} onChange={onChange} rows={rows} placeholder={placeholder} required={required}
+      <VoiceTextarea name={name} value={value} onChange={onChange} rows={rows} placeholder={placeholder} required={required}
         className="w-full bg-night-900 border border-night-700 text-white p-3 focus:border-gold-500 focus:outline-none" />
     </div>
   );
