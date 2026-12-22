@@ -330,41 +330,34 @@ export default function Step2Category({ data, onNext, onBack, onSaveDraft, loadi
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Primary Category */}
-        <div>
-          <label className="block text-sm font-semibold text-cream-100 mb-4">
-            Categories · Select all that apply <span className="text-red-400">*</span>
-          </label>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {CATEGORIES.map((category) => {
-              const Icon = category.icon;
-              const isSelected = categories.includes(category.primary);
-
+        <fieldset>
+          <legend className="text-lg font-semibold text-cream-100">
+            Primary categories <span className="text-red-400">*</span>
+          </legend>
+          <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-cream-100/80">Select all that apply</span>
+            <span aria-live="polite" className="font-semibold text-gold-400">{categories.length} selected</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {CATEGORIES.map(({ primary, icon: Icon }) => {
+              const checked = categories.includes(primary);
               return (
-                <button
-                  key={category.primary} aria-pressed={isSelected}
-                  type="button"
-                  onClick={() => handleCategorySelect(category.primary)}
-                  className={`p-5 border-2 rounded-lg text-left transition-all ${
-                    isSelected
-                      ? 'border-gold-500 bg-gold-900/20 shadow-goldGlow'
-                      : 'border-night-700 bg-night-900 hover:border-gold-500/30 hover:bg-night-850'
-                  }`}
-                >
-                  <div className="w-12 h-12 rounded-lg bg-gold-500/20 flex items-center justify-center mb-3">
-                    <Icon size={24} className="text-gold-400" />
-                  </div>
-                  <h3 className="font-semibold text-sm text-cream-100">{category.primary}</h3>
-                </button>
+                <label key={primary} className={`flex items-center gap-3 cursor-pointer p-4 border-2 rounded-xl focus-within:ring-2 focus-within:ring-gold-400 ${
+                  checked ? 'border-gold-500 bg-gold-500/15' : 'border-night-700 bg-night-900 hover:border-gold-500/60'
+                }`}>
+                  <input type="checkbox" name="primaryCategories" value={primary}
+                    className="h-5 w-5 shrink-0 accent-teal-600" checked={checked}
+                    onChange={() => handleCategorySelect(primary)} />
+                  <span className="flex-1 text-sm font-semibold text-cream-100">{primary}</span>
+                  <Icon aria-hidden="true" size={20} className="shrink-0 text-gold-400" />
+                </label>
               );
             })}
           </div>
-
           {errors.primaryCategory && (
-            <p className="text-red-400 text-sm mt-2">{errors.primaryCategory}</p>
+            <p role="alert" className="text-red-400 text-sm mt-2">{errors.primaryCategory}</p>
           )}
-        </div>
+        </fieldset>
 
         {/* Subcategory — multi-select, category-dependent */}
         {selectedCategory && (

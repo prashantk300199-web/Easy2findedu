@@ -61,7 +61,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
     if (!formData.step1?.logoPreview) missing.push('Institute Logo');
 
     // Step 2 required fields
-    if (!formData.step2?.primaryCategory) missing.push('Primary Category');
+    if (!formData.step2?.primaryCategory) missing.push('At least one primary category');
 
     // Step 3 required fields
     if (!formData.step3?.phone) missing.push('Official Phone');
@@ -314,7 +314,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
 
         {/* Step 2: Category */}
         <SectionCard step={2} title="Category & Subcategory" icon={Award}>
-          <InfoRow label="Categories" value={formData.step2?.primaryCategories?.join(", ") || formData.step2?.primaryCategory} />
+          <InfoRow label="Primary categories" value={formData.step2?.primaryCategories?.join(", ") || formData.step2?.primaryCategory} />
           {formData.step2?.subcategories && formData.step2.subcategories.length > 0 && (
             <div>
               <span className="text-cream-100/60 text-sm block mb-1">Subcategories:</span>
