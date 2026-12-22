@@ -71,11 +71,6 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
     if (!formData.step3?.state) missing.push('State');
     if (!formData.step3?.pincode) missing.push('PIN Code');
 
-    // Step 4 required fields
-    if (!formData.step4?.courses || formData.step4.courses.length === 0) {
-      missing.push('At least one Course/Program');
-    }
-
     // Step 14 required fields
     if (!formData.step14?.ownerName) missing.push('Authorized Representative Name');
     if (!formData.step14?.designation) missing.push('Representative Designation');
@@ -88,18 +83,18 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
   // Calculate completion percentage
   const calculateCompletion = () => {
     let completed = 0;
-    const total = 14;
+    const total = isVerified ? 14 : 10;
 
     if (formData.step1?.instituteName) completed++;
     if (formData.step2?.primaryCategory) completed++;
     if (formData.step3?.fullAddress) completed++;
-    if (formData.step4?.courses?.length > 0) completed++;
-    if (formData.step5?.batches?.length > 0) completed++;
+    if (isVerified && formData.step4?.courses?.length > 0) completed++;
+    if (isVerified && formData.step5?.batches?.length > 0) completed++;
     if (formData.step6) completed++;
     if (formData.step7?.facilities?.length > 0) completed++;
     if (formData.step8?.totalFaculty) completed++;
-    if (formData.step9) completed++;
-    if (formData.step10) completed++;
+    if (isVerified && formData.step9) completed++;
+    if (isVerified && formData.step10) completed++;
     if (formData.step11) completed++;
     if (formData.step12) completed++;
     if (formData.step13) completed++;
@@ -319,7 +314,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
 
         {/* Step 2: Category */}
         <SectionCard step={2} title="Category & Subcategory" icon={Award}>
-          <InfoRow label="Primary Category" value={formData.step2?.primaryCategory} />
+          <InfoRow label="Categories" value={formData.step2?.primaryCategories?.join(", ") || formData.step2?.primaryCategory} />
           {formData.step2?.subcategories && formData.step2.subcategories.length > 0 && (
             <div>
               <span className="text-cream-100/60 text-sm block mb-1">Subcategories:</span>
@@ -350,12 +345,12 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
         </SectionCard>
 
         {/* Step 4: Courses */}
-        <SectionCard step={4} title="Courses / Programs" icon={BookOpen}>
+        {isVerified && (<SectionCard step={4} title="Courses / Programs" icon={BookOpen}>
           {formData.step4?.courses && formData.step4.courses.length > 0 ? (
             <div className="space-y-4">
               {formData.step4.courses.map((course: any, idx: number) => (
                 <div key={idx} className="p-4 bg-night-900 rounded-lg">
-                  <h4 className="font-semibold text-cream-100 mb-2">{course.courseName}</h4>
+                  <h4 className="font-semibold text-cream-100 mb-2">{course.courseName || course.name}</h4>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <InfoRow label="Category" value={course.category} />
                     <InfoRow label="Duration" value={`${course.duration} ${course.durationType}`} />
@@ -383,10 +378,10 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
           ) : (
             <p className="text-cream-100/60 text-sm">No courses added</p>
           )}
-        </SectionCard>
+        </SectionCard>)}
 
         {/* Step 5: Batches */}
-        <SectionCard step={5} title="Batches & Schedule" icon={Calendar}>
+        {isVerified && (<SectionCard step={5} title="Batches & Schedule" icon={Calendar}>
           {formData.step5?.batches && formData.step5.batches.length > 0 ? (
             <div className="space-y-4">
               {formData.step5.batches.map((batch: any, idx: number) => (
@@ -405,7 +400,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
           ) : (
             <p className="text-cream-100/60 text-sm">No batches added</p>
           )}
-        </SectionCard>
+        </SectionCard>)}
 
         {/* Step 6: Learning Experience */}
         <SectionCard step={6} title="Learning Experience" icon={BookOpen}>
@@ -477,7 +472,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
         </SectionCard>
 
         {/* Step 9: Fees */}
-        <SectionCard step={9} title="Fees & Scholarships" icon={DollarSign}>
+        {isVerified && (<SectionCard step={9} title="Fees & Scholarships" icon={DollarSign}>
           <InfoRow label="Booking Amount" value={formData.step9?.registrationFee} />
           <InfoRow label="Admission Fee" value={formData.step9?.admissionFee} />
           <InfoRow label="Course Fee" value={formData.step9?.courseFee} />
@@ -485,10 +480,10 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
           <InfoRow label="Total Payable" value={formData.step9?.totalPayableAmount} />
           <InfoRow label="Scholarship Available" value={formData.step9?.scholarshipAvailable} />
           <InfoRow label="Installment Available" value={formData.step9?.installmentAvailable} />
-        </SectionCard>
+        </SectionCard>)}
 
         {/* Step 10: Admission */}
-        <SectionCard step={10} title="Admission / Enrollment" icon={Briefcase}>
+        {isVerified && (<SectionCard step={10} title="Admission / Enrollment" icon={Briefcase}>
           <InfoRow label="Admission Type" value={formData.step10?.admissionType} />
           <InfoRow label="Admission Process" value={formData.step10?.admissionProcess} />
           <InfoRow label="Start Date" value={formData.step10?.admissionStartDate} />
@@ -496,7 +491,7 @@ const ReviewAndSubmit: React.FC<ReviewAndSubmitProps> = ({
           <InfoRow label="Next Batch Start" value={formData.step10?.nextBatchStartDate} />
           <InfoRow label="Walk-in Available" value={formData.step10?.walkInAvailable} />
           <InfoRow label="Demo Available" value={formData.step10?.demoAvailable} />
-        </SectionCard>
+        </SectionCard>)}
 
         {/* Step 11: Career */}
         <SectionCard step={11} title="Career & Outcomes" icon={Briefcase}>

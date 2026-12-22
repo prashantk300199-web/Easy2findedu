@@ -1,3 +1,4 @@
+import { serviceBase } from '../lib/endpoint';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -19,7 +20,7 @@ import { Step3RoomsMeals } from '../components/hostel/Step3RoomsMeals';
 import { Step4NearbyRules } from '../components/hostel/Step4NearbyRules';
 import { Step5AmenitiesPhotos } from '../components/hostel/Step5AmenitiesPhotos';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://api.easytofindedu.com/api/v1';
+const API_BASE = serviceBase;
 
 export function AddHostelPage() {
   const { user, getToken } = useAuth();

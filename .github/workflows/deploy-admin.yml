@@ -13,6 +13,8 @@ on:
       - '.github/workflows/deploy-admin.yml'
   workflow_dispatch:  # allow manual trigger from the Actions tab
 
+concurrency: deploy-admin-vps
+
 jobs:
   deploy-admin:
     runs-on: ubuntu-latest
@@ -24,14 +26,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: 'easytofindedu-web/package-lock.json'
 
       - name: Create environment file
         run: |
           cd easytofindedu-web
-          echo "VITE_API_BASE_URL=https://easytofindedu.onrender.com/api/v1" > .env
+          echo "VITE_API_BASE_URL=https://api.easytofindedu.com/api/v1" > .env
           echo "VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}" >> .env
 
       - name: Install dependencies
@@ -55,7 +57,7 @@ jobs:
           target: "/var/www/admin-easytofindedu-temp"
           strip_components: 2
 
-      - name: Atomic swap into web root
+      - name: Publish admin entry point last
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -63,30 +65,19 @@ jobs:
           password: ${{ secrets.VPS_PASSWORD }}
           port: 22
           script: |
-            set -e
-            # SCP just created /var/www/admin-easytofindedu-temp with fresh files.
-            # No cleanup needed — scp-action replaces contents each run.
-            if [ ! -d /var/www/admin-easytofindedu-temp ]; then
-              echo "❌ staging dir missing — scp step failed?"
-              exit 1
-            fi
-            # Atomic swap: old live -> backup, staging -> live
-            if [ -d /var/www/admin-easytofindedu ]; then
-              rm -rf /var/www/admin-easytofindedu.bak
-              mv /var/www/admin-easytofindedu /var/www/admin-easytofindedu.bak
-            fi
-            mv /var/www/admin-easytofindedu-temp /var/www/admin-easytofindedu
-            echo "✅ Admin deployed at $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-            echo "✅ Contents of /var/www/admin-easytofindedu/:"
-            ls -la /var/www/admin-easytofindedu/ | head -10
+            set -eu
+            cd /var/www/admin-easytofindedu-temp
+            test -s index.html
+            test -d assets
+            grep -q 'api.easytofindedu.com' assets/*.js
+            for item in *; do
+              if [ "$item" != index.html ]; then cp -R "$item" /var/www/admin-easytofindedu/; fi
+            done
+            cp /var/www/admin-easytofindedu/index.html /var/www/admin-easytofindedu-previous.html
+            cp index.html /var/www/admin-easytofindedu/.next-index
+            mv /var/www/admin-easytofindedu/.next-index /var/www/admin-easytofindedu/index.html
 
-      - name: Verify deployment via HTTP
+      - name: Verify live release
         run: |
-          sleep 2  # brief settle
-          STATUS=$(curl -sS -o /dev/null -w '%{http_code}' -L https://admin.easytofindedu.com/admin/dashboard)
-          if [ "$STATUS" = "200" ]; then
-            echo "✅ /admin/dashboard returns 200 OK"
-          else
-            echo "❌ /admin/dashboard returned $STATUS — investigate!"
-            exit 1
-          fi
+          curl -fsSL --retry 3 https://admin.easytofindedu.com/admin/dashboard -o /tmp/live-entry.html
+          cmp easytofindedu-web/dist/index.html /tmp/live-entry.html

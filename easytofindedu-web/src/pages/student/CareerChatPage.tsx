@@ -157,7 +157,7 @@ export default function CareerChatPage() {
 
   return (
     <div className="bg-cream min-h-[calc(100vh-76px)]">
-      <div className="mx-auto flex h-[calc(100vh-76px)] max-w-page flex-col px-4 py-6 md:px-12 md:py-10">
+      <div className="counsellor mx-auto flex h-[calc(100vh-76px)] max-w-page flex-col px-4 py-6 md:px-12 md:py-10">
         {/* Header */}
         <div className="mb-4 flex flex-shrink-0 items-end justify-between gap-4">
           <div>
@@ -264,7 +264,7 @@ export default function CareerChatPage() {
           {/* Input */}
           <div className="flex-shrink-0 border-t border-cream-300 bg-cream-100/40 px-4 py-4 md:px-8">
             <div className="mx-auto flex max-w-3xl items-end gap-3">
-              <textarea
+              <textarea aria-label="Message your counsellor"
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

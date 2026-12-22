@@ -158,7 +158,7 @@ function buildAnswersPayload(data: WizardData): Record<string, unknown> {
 
   return {
     qualification: qualificationMap[data.educationLevel] || slugify(data.educationLevel),
-    stream: streamMap[data.stream] || slugify(data.stream),
+    stream: data.educationLevel==='Class 12'?streamMap[data.stream] || slugify(data.stream):undefined,
     academicDetails: {
       schoolName: data.schoolName,
       board: data.board,
@@ -189,13 +189,13 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
         </svg>
       </div>
-      <h2 className="font-display text-d3 text-cream-100 mb-4">Find Your Right Career Path</h2>
+      <h2 className="font-display text-d3 text-cream-100 mb-4">Which career fits you?</h2>
       <p className="text-cream-100/60 max-w-lg text-base leading-relaxed mb-10">
-        Answer a few questions about your academics, interests, and preferences. We'll show you careers that actually match who you are — not generic suggestions.
+        Tell us what you study, what you enjoy and how you like to work. Review your answers before sharing them with the counsellor.
       </p>
       <Magnetic>
         <button onClick={onStart} className="cursor-pointer">
-          <Action>Get Started</Action>
+          <span className="btn">Get started →</span>
         </button>
       </Magnetic>
       <p className="mt-4 text-cream-100/40 text-sm">Takes about 3–5 minutes</p>
@@ -261,8 +261,8 @@ function BasicStep({ data, onChange }: { data: WizardData; onChange: (d: WizardD
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm text-cream-100/60 mb-2">State / Union Territory</label>
-          <select
+          <label htmlFor="field-CareerGuidancePage1" className="block text-sm text-cream-100/60 mb-2">State / Union Territory</label>
+          <select id="field-CareerGuidancePage1"
             value={data.state}
             onChange={(e) => onChange({ ...data, state: e.target.value })}
             className="w-full px-4 py-3 rounded-lg bg-night-800 border border-cream-100/10 text-cream-100 text-sm focus:border-gold-500 focus:outline-none"
@@ -305,8 +305,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm text-cream-100/60 mb-2">{is10 ? 'School Name' : isUG ? 'College Name' : 'School / College Name'}</label>
-          <input
+          <label htmlFor="field-CareerGuidancePage2" className="block text-sm text-cream-100/60 mb-2">{is10 ? 'School Name' : isUG ? 'College Name' : 'School / College Name'}</label>
+          <input id="field-CareerGuidancePage2"
             type="text"
             value={isUG ? data.collegeName : data.schoolName}
             onChange={(e) => onChange({ ...data, [isUG ? 'collegeName' : 'schoolName']: e.target.value })}
@@ -315,8 +315,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
           />
         </div>
         <div>
-          <label className="block text-sm text-cream-100/60 mb-2">Board / University</label>
-          <select
+          <label htmlFor="field-CareerGuidancePage3" className="block text-sm text-cream-100/60 mb-2">Board / University</label>
+          <select id="field-CareerGuidancePage3"
             value={data.board}
             onChange={(e) => onChange({ ...data, board: e.target.value })}
             className="w-full px-4 py-3 rounded-lg bg-night-800 border border-cream-100/10 text-cream-100 text-sm focus:border-gold-500 focus:outline-none"
@@ -330,8 +330,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
           </select>
         </div>
         <div>
-          <label className="block text-sm text-cream-100/60 mb-2">Passing / Expected Year</label>
-          <select
+          <label htmlFor="field-CareerGuidancePage4" className="block text-sm text-cream-100/60 mb-2">Passing / Expected Year</label>
+          <select id="field-CareerGuidancePage4"
             value={data.passingYear}
             onChange={(e) => onChange({ ...data, passingYear: e.target.value })}
             className="w-full px-4 py-3 rounded-lg bg-night-800 border border-cream-100/10 text-cream-100 text-sm focus:border-gold-500 focus:outline-none"
@@ -344,8 +344,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
         </div>
         {(is10 || is12) && (
           <div>
-            <label className="block text-sm text-cream-100/60 mb-2">Percentage / CGPA (or expected)</label>
-            <input
+            <label htmlFor="field-CareerGuidancePage5" className="block text-sm text-cream-100/60 mb-2">Percentage / CGPA (or expected)</label>
+            <input id="field-CareerGuidancePage5"
               type="text"
               value={data.percentage}
               onChange={(e) => onChange({ ...data, percentage: e.target.value })}
@@ -404,8 +404,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
         {isUG && (
           <>
             <div>
-              <label className="block text-sm text-cream-100/60 mb-2">Branch / Specialization</label>
-              <input
+              <label htmlFor="field-CareerGuidancePage6" className="block text-sm text-cream-100/60 mb-2">Branch / Specialization</label>
+              <input id="field-CareerGuidancePage6"
                 type="text"
                 value={data.branch}
                 onChange={(e) => onChange({ ...data, branch: e.target.value })}
@@ -414,8 +414,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
               />
             </div>
             <div>
-              <label className="block text-sm text-cream-100/60 mb-2">Current Year</label>
-              <select
+              <label htmlFor="field-CareerGuidancePage7" className="block text-sm text-cream-100/60 mb-2">Current Year</label>
+              <select id="field-CareerGuidancePage7"
                 value={data.currentYear}
                 onChange={(e) => onChange({ ...data, currentYear: e.target.value })}
                 className="w-full px-4 py-3 rounded-lg bg-night-800 border border-cream-100/10 text-cream-100 text-sm focus:border-gold-500 focus:outline-none"
@@ -427,8 +427,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
               </select>
             </div>
             <div>
-              <label className="block text-sm text-cream-100/60 mb-2">CGPA / Percentage</label>
-              <input
+              <label htmlFor="field-CareerGuidancePage8" className="block text-sm text-cream-100/60 mb-2">CGPA / Percentage</label>
+              <input id="field-CareerGuidancePage8"
                 type="text"
                 value={data.cgpa}
                 onChange={(e) => onChange({ ...data, cgpa: e.target.value })}
@@ -437,8 +437,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
               />
             </div>
             <div>
-              <label className="block text-sm text-cream-100/60 mb-2">Backlogs (if any)</label>
-              <select
+              <label htmlFor="field-CareerGuidancePage9" className="block text-sm text-cream-100/60 mb-2">Backlogs (if any)</label>
+              <select id="field-CareerGuidancePage9"
                 value={data.backlogs}
                 onChange={(e) => onChange({ ...data, backlogs: e.target.value })}
                 className="w-full px-4 py-3 rounded-lg bg-night-800 border border-cream-100/10 text-cream-100 text-sm focus:border-gold-500 focus:outline-none"
@@ -448,8 +448,8 @@ function AcademicStep({ data, onChange }: { data: WizardData; onChange: (d: Wiza
               </select>
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm text-cream-100/60 mb-2">Projects / Internships / Certifications (optional)</label>
-              <textarea
+              <label htmlFor="field-CareerGuidancePage10" className="block text-sm text-cream-100/60 mb-2">Projects / Internships / Certifications (optional)</label>
+              <textarea id="field-CareerGuidancePage10"
                 value={data.projects}
                 onChange={(e) => onChange({ ...data, projects: e.target.value })}
                 placeholder="Briefly describe any projects, internships, or certifications..."
@@ -857,7 +857,7 @@ export function CareerGuidancePage() {
 
   const [step, setStep] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? 'basic' : 'welcome';
+    const prior=localStorage.getItem(STORAGE_KEY+'-step');return saved ? STEPS.find(s=>s.id===prior)?.id??'basic' : 'welcome';
   });
   const [data, setData] = useState<WizardData>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -873,10 +873,12 @@ export function CareerGuidancePage() {
   // Persist draft
   useEffect(() => {
     if (step !== 'welcome') {
+      localStorage.setItem(STORAGE_KEY+'-step',step);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
   }, [data, step]);
 
+  useEffect(()=>{window.scrollTo(0,0)},[step]);
   const currentIndex = STEPS.findIndex((s) => s.id === step);
 
   const goNext = useCallback(() => {
@@ -909,8 +911,8 @@ export function CareerGuidancePage() {
     try {
       const answers = buildAnswersPayload(data);
       await apiSubmitAnswers(answers);
-      localStorage.removeItem(STORAGE_KEY);
-      navigate('/career/chat');
+      if(user?.role==='student'){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(STORAGE_KEY+'-step')}
+      navigate(user?.role==='student'?'/career/recommendations':'/career/chat');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -925,7 +927,7 @@ export function CareerGuidancePage() {
   };
 
   return (
-    <div className="bg-night-900 min-h-screen">
+    <div className="wizard">
       {/* Header */}
       {step !== 'welcome' && (
         <div className="sticky top-[76px] z-30 bg-night-900/95 backdrop-blur-sm border-b border-cream-100/5">
@@ -939,7 +941,7 @@ export function CareerGuidancePage() {
               </span>
             </div>
             {/* Progress pills */}
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5" role="progressbar" aria-label="Questionnaire" aria-valuenow={currentIndex} aria-valuemax={STEPS.length-1}>
               {STEPS.filter((s) => s.id !== 'welcome').map((s, i) => {
                 const idx = STEPS.findIndex((x) => x.id === s.id);
                 const active = idx === currentIndex;
@@ -1027,8 +1029,8 @@ export function CareerGuidancePage() {
             {step === 'review' && (
               <div>
                 <h2 className="font-display text-d3 text-cream-100 mb-2">Review & Submit</h2>
-                <p className="text-cream-100/50 text-sm mb-8">Everything look right? Submit to see your personalized career recommendations.</p>
-                <ReviewStep data={data} />
+                <p className="text-cream-100/50 text-sm mb-8">{user?.role==='student'?'Check your answers before saving your career profile.':'Sign in as a student to save your answers and get recommendations. You can also continue to the AI counsellor as a guest.'}</p>
+                <ReviewStep data={data} />{!user&&<Link className="btn mt-5" to="/login?resume=guidance">Sign in and return</Link>}
                 {error && (
                   <div className="mt-4 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
                     {error}
@@ -1039,9 +1041,10 @@ export function CareerGuidancePage() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation */}
+        {step!=='welcome'&&!canProceed()&&<p className="validation" role="status">{{basic:'Select your education level.',academic:'Select your stream.',interests:'Select at least one interest.',skills:'Choose a skill or add your own.',work:'Select your work style and environment.'}[step]??'Complete the required answers to continue.'}</p>}
+{/* Navigation */}
         {step !== 'welcome' && (
-          <div className="flex items-center justify-between mt-10 pt-6 border-t border-cream-100/5">
+          <div className="wizard-nav flex items-center justify-between mt-10 pt-6 border-t border-cream-100/5">
             <button
               type="button"
               onClick={goBack}
@@ -1074,7 +1077,7 @@ export function CareerGuidancePage() {
                       <Spinner size="sm" /> Submitting...
                     </span>
                   ) : (
-                    <Action>Start Career Exploration</Action>
+                    <span className="btn">Get guidance</span>
                   )}
                 </button>
               ) : (

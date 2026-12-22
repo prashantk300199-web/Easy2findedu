@@ -32,7 +32,7 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, scale: scale ?? 1 }}
+      initial={false}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
       transition={{ duration: 0.85, delay: delay / 1000, ease }}
@@ -74,8 +74,8 @@ export function LineReveal({
               style={{ display: 'block' }}
               variants={lineVariants}
               custom={i + delay / 110}
-              animate={inView ? 'visible' : 'hidden'}
-              initial="hidden"
+              animate="visible"
+              initial={false}
             >
               {line}
             </motion.span>

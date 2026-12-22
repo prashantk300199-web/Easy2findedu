@@ -90,14 +90,14 @@ export function ReviewSystem({ hostelId: _hostelId, reviews, averageRating, tota
     <div className="space-y-8">
       {/* Average Rating Display */}
       <div className="border border-cream-300 bg-cream-50 p-6">
-        <div className="flex items-center gap-6">
-          <div className="text-center">
+        <div className="flex flex-wrap items-center gap-6">
+          {totalReviews>0?<div className="text-center">
             <div className="font-display text-5xl text-night-800 mb-2">
               {averageRating.toFixed(1)}
             </div>
             <StarRating rating={averageRating} size="md" />
             <p className="text-sm text-ink-500 mt-2">{totalReviews} reviews</p>
-          </div>
+          </div>:<p>No student reviews yet.</p>}
 
           {user && (
             <div className="flex-1">

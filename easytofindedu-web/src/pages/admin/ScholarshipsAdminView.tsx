@@ -1,3 +1,4 @@
+import { serviceBase } from '../../lib/endpoint';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Search,
@@ -12,7 +13,7 @@ import {
   Eye,
 } from 'lucide-react';
 
-const API = 'https://easytofindedu.onrender.com/api/v1';
+const API = serviceBase;
 const ADMIN_TOKEN_KEY = 'admin_token';
 
 function getToken(): string | null {

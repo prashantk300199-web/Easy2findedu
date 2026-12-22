@@ -35,7 +35,7 @@ export function FAQSection({ faqs, title = 'Frequently Asked Questions' }: FAQSe
             className="border border-cream-300 bg-white overflow-hidden"
           >
             <button
-              onClick={() => toggleFAQ(index)}
+              aria-expanded={openIndex===index} onClick={() => toggleFAQ(index)}
               className="w-full flex items-center justify-between p-5 text-left hover:bg-cream-50 transition-colors"
             >
               <span className="font-medium text-night-800 pr-4">{faq.question}</span>
@@ -70,42 +70,8 @@ export function FAQSection({ faqs, title = 'Frequently Asked Questions' }: FAQSe
   );
 }
 
-// Default FAQs for hostels
-export const DEFAULT_HOSTEL_FAQS: FAQ[] = [
-  {
-    question: 'Why should I choose this hostel?',
-    answer: 'This hostel offers verified facilities, experienced management, prime location near educational institutions, comprehensive security measures, and quality amenities. Our verified listings ensure transparency, and you can check real student reviews and ratings to make an informed decision.'
-  },
-  {
-    question: 'What documents are required for hostel admission?',
-    answer: 'Typically, you need a government-issued ID proof (Aadhar/PAN), college/institution ID card, passport-size photographs, and parent/guardian contact details. Some hostels may require additional documents like a character certificate.'
-  },
-  {
-    question: 'Are meals included in the hostel fees?',
-    answer: 'Meal inclusion varies by hostel. Some provide full-board (breakfast, lunch, dinner), while others offer only selected meals or no meals at all. Check the hostel details for specific food arrangements.'
-  },
-  {
-    question: 'What are the hostel timings and curfew rules?',
-    answer: 'Most hostels have specific entry/exit timings, usually with a night curfew around 10-11 PM. Rules may vary between boys and girls hostels. Some hostels offer 24/7 access for working professionals.'
-  },
-  {
-    question: 'Is WiFi available in the hostel?',
-    answer: 'Most modern hostels provide WiFi connectivity. Check the amenities section to confirm availability and any additional charges that may apply.'
-  },
-  {
-    question: 'What is the security deposit and is it refundable?',
-    answer: 'Security deposits vary by hostel, typically ranging from one to three months rent. The deposit is generally refundable at the time of checkout, subject to no damages to hostel property.'
-  },
-  {
-    question: 'Can parents visit the hostel?',
-    answer: 'Yes, most hostels allow parent visits during specified hours. Some hostels have guest rooms or visiting areas. It\'s best to inform the hostel management in advance.'
-  },
-  {
-    question: 'What happens if I want to leave the hostel mid-year?',
-    answer: 'Notice periods vary by hostel, typically 1-2 months. Some hostels may forfeit the security deposit for early termination. Check the hostel\'s specific terms and conditions.'
-  },
-  {
-    question: 'Are laundry facilities available?',
-    answer: 'Many hostels provide laundry services, either in-house or through third-party vendors. Some may have self-service washing machines. Check the amenities section for details.'
-  }
-];
+export const DEFAULT_HOSTEL_FAQS: FAQ[]=[
+ {question:'What should I confirm before booking?',answer:'Ask for the current rent, available room type and expected move-in date in writing. Confirm whether electricity, meals and laundry cost extra.'},
+ {question:'Can I get my deposit back?',answer:'Refund policies vary by hostel. Ask the manager for the deposit amount, notice period, deductions and refund date.'},
+ {question:'What should I check during a visit?',answer:'Inspect the room, washrooms and exits. Ask about visitors, gate timings and the route to your classes.'}
+]

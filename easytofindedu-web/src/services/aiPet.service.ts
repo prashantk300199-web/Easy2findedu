@@ -1,3 +1,4 @@
+import { serviceBase } from '../lib/endpoint';
 // AI Pet service — frontend client for POST /api/v1/ai-pet/chat.
 //
 // Mirrors the careerCounselor.service.ts pattern:
@@ -6,9 +7,7 @@
 //     backend can attach profile preferences
 //   - AbortController for cancellable in-flight requests
 
-const API_BASE =
-  (import.meta.env?.VITE_API_BASE_URL as string | undefined) ??
-  'https://easytofindedu.onrender.com/api/v1';
+const API_BASE = serviceBase;
 
 function getToken(): string | null {
   try {
@@ -91,10 +90,7 @@ export interface PetRequest {
   };
 }
 
-export async function sendPetChat(
-  payload: PetRequest,
-  signal?: AbortSignal,
-): Promise<PetResponse> {
+export async function sendPetChat(payload: PetRequest, signal?: AbortSignal): Promise<PetResponse> {
   const token = getToken();
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -103,7 +99,7 @@ export async function sendPetChat(
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
-    signal,
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
   });
 
   let body: PetResponse | null = null;
@@ -115,7 +111,11 @@ export async function sendPetChat(
 
   if (!res.ok || !body || body.success !== true) {
     const fallback = 'AI Pet is temporarily unavailable.';
-    throw new Error(body?.message || fallback);
+    throw new Error(
+      res.status === 404 || res.status >= 500
+        ? 'Ollie is unavailable. You can still browse the directory below.'
+        : body?.message || fallback,
+    );
   }
   return body;
 }

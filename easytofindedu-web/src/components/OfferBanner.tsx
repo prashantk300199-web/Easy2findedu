@@ -1,168 +1,166 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Tag, X, GraduationCap } from 'lucide-react';
+import { serviceBase, guidanceBase } from '../lib/endpoint';
+import './offer-banner.css';
 
-interface Offer {
-  _id: string;
+export type BannerDesign = {
   title: string;
   description: string;
-  discount?: string;
-  imageUrl?: string;
-  linkUrl?: string;
-  validUntil?: string;
-  isActive: boolean;
-}
+  button: string;
+  destination: string;
+  image: string;
+  mobileImage: string;
+  theme: 'teal' | 'navy' | 'gold';
+};
+export type Campaign = BannerDesign & {
+  _id: string;
+  startsAt: string;
+  endsAt: string;
+  updatedAt: string;
+  enabled: boolean;
+};
+const scholarship: BannerDesign = {
+  title: 'Find scholarships for your studies',
+  description: 'Check eligibility, award amounts and application deadlines.',
+  button: 'Browse scholarships',
+  destination: '/career/scholarships',
+  image: '',
+  mobileImage: '',
+  theme: 'gold',
+};
+const origin =
+  import.meta.env.DEV && import.meta.env.VITE_PREVIEW_INSTITUTES === 'true' ? guidanceBase : serviceBase;
 
-export function OfferBanner() {
-  const [offers, setOffers] = useState<Offer[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isVisible, setIsVisible] = useState(true);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchOffers();
-  }, []);
-
-  useEffect(() => {
-    if (offers.length > 1) {
-      const timer = setInterval(() => {
-        setCurrentIndex((prev) => (prev + 1) % offers.length);
-      }, 5000); // Auto-slide every 5 seconds
-      return () => clearInterval(timer);
-    }
-  }, [offers.length]);
-
-  const fetchOffers = async () => {
-    try {
-      const response = await fetch('https://easytofindedu.onrender.com/api/v1/offers?isActive=true');
-      const data = await response.json();
-      if (data.success) {
-        setOffers(Array.isArray(data.data) ? data.data : []);
-      }
-    } catch (error) {
-      console.error('Failed to fetch offers:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handlePrevious = () => {
-    setCurrentIndex((prev) => (prev - 1 + offers.length) % offers.length);
-  };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % offers.length);
-  };
-
-  if (!isVisible || loading || !offers[currentIndex]) return null;
-
-  const currentOffer = offers[currentIndex];
-
-  return (
-    <div className="relative w-full bg-gradient-to-r from-gold-500 to-gold-600 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
-          {/* Left Arrow */}
-          {offers.length > 1 && (
-            <button
-              onClick={handlePrevious}
-              className="hidden sm:flex items-center justify-center w-8 h-8 bg-white/20 hover:bg-white/30 text-white transition-colors"
-              aria-label="Previous offer"
-            >
-              <ChevronLeft size={20} />
-            </button>
-          )}
-
-          {/* Offer Content */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentOffer._id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="flex min-w-0 flex-1 items-center justify-center gap-3 text-center"
-            >
-              {currentOffer.linkUrl ? (
-                <Link
-                  to={currentOffer.linkUrl}
-                  className="flex items-center justify-center gap-3 hover:opacity-90 transition-opacity"
-                >
-                  <OfferContent offer={currentOffer} />
-                </Link>
-              ) : (
-                <OfferContent offer={currentOffer} />
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Right Arrow */}
-          {offers.length > 1 && (
-            <button
-              onClick={handleNext}
-              className="hidden sm:flex items-center justify-center w-8 h-8 bg-white/20 hover:bg-white/30 text-white transition-colors"
-              aria-label="Next offer"
-            >
-              <ChevronRight size={20} />
-            </button>
-          )}
-
-          {/* Close Button */}
-          <button
-            onClick={() => setIsVisible(false)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center text-white hover:bg-white/20 transition-colors"
-            aria-label="Close offer banner"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Dots Indicator */}
-        {offers.length > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-2">
-            {offers.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentIndex(index)}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  index === currentIndex ? 'bg-white w-6' : 'bg-white/40'
-                }`}
-                aria-label={`Go to offer ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
+export function BannerCard({
+  design,
+  preview = false,
+  onDismiss,
+  guide = false,
+}: {
+  design: BannerDesign;
+  preview?: boolean;
+  onDismiss?: () => void;
+  guide?: boolean;
+}) {
+  const [failed, setFailed] = useState('');
+  const artwork = design.image && failed !== design.image + design.mobileImage;
+  const content = artwork ? (
+    <picture>
+      {design.mobileImage && <source media="(max-width:600px)" srcSet={design.mobileImage} />}
+      <img
+        src={design.image}
+        alt={design.title}
+        onError={() => setFailed(design.image + design.mobileImage)}
+      />
+    </picture>
+  ) : (
+    <>
+      <div className="ribbon-art" aria-hidden="true">
+        <span>{guide ? <GraduationCap /> : <Tag />}</span>
       </div>
-    </div>
+      <div className="ribbon-copy">
+        <strong>{design.title}</strong>
+        {design.description && <span>{design.description}</span>}
+      </div>
+      <span className="ribbon-cta">
+        {design.button}
+        <ArrowRight size={17} />
+      </span>
+    </>
+  );
+  return (
+    <aside
+      className={'offer-ribbon tone-' + design.theme + (artwork ? ' artwork' : '')}
+      aria-label={guide ? 'Scholarship finder' : 'Featured offer'}
+    >
+      {preview ? (
+        <div className="ribbon-body">{content}</div>
+      ) : (
+        <Link className="ribbon-body" to={design.destination}>
+          {content}
+        </Link>
+      )}
+      {onDismiss ? (
+        <button aria-label="Dismiss promotion" onClick={onDismiss}>
+          <X size={17} />
+        </button>
+      ) : (
+        <span className="ribbon-close" aria-hidden="true">
+          <X size={17} />
+        </span>
+      )}
+    </aside>
   );
 }
 
-function OfferContent({ offer }: { offer: Offer }) {
+export function OfferBanner({ fallback }: { fallback?: { title: string; to: string } }) {
+  const [campaign, setCampaign] = useState<Campaign | null>(null);
+  const [dismissed, dismiss] = useState(() => sessionStorage.getItem('etf.homeBanner'));
+  useEffect(() => {
+    let request: AbortController | undefined;
+    const refresh = async () => {
+      if (document.hidden) return;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const res = await fetch(origin + '/home-banners/current', {
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+        });
+        if (!res.ok) throw Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.success || !json.data || !('banner' in json.data))
+          throw Error('Unexpected promotion response');
+        if (!controller.signal.aborted) setCampaign(json.data.banner);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.warn('Homepage offer unavailable.', err);
+          setCampaign(null);
+        }
+      }
+    };
+    void refresh();
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      request?.abort();
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  useEffect(() => {
+    if (!campaign) return;
+    const delay = Date.parse(campaign.endsAt) - Date.now();
+    if (delay > 2147483647) return;
+    const timer = setTimeout(() => setCampaign(null), Math.max(0, delay));
+    return () => clearTimeout(timer);
+  }, [campaign]);
+  const active = campaign && Date.parse(campaign.endsAt) > Date.now() ? campaign : null;
+  const design: BannerDesign =
+    active ??
+    (fallback
+      ? {
+          ...scholarship,
+          title: fallback.title,
+          description: 'See the hostel listing for offer details and availability.',
+          button: 'View offer',
+          destination: fallback.to,
+          theme: 'teal',
+        }
+      : scholarship);
+  const key = active ? active._id + active.updatedAt : design.destination + design.title;
+  if (dismissed === key) return null;
   return (
-    <>
-      {offer.imageUrl && (
-        <img
-          src={offer.imageUrl}
-          alt={offer.title}
-          className="h-12 w-12 object-cover hidden sm:block"
-        />
-      )}
-      <div className="min-w-0 flex-1 break-words">
-        <p className="font-display text-lg font-bold text-white">
-          {offer.discount && (
-            <span className="inline-block bg-white text-gold-600 px-2 py-0.5 text-sm mr-2">
-              {offer.discount}
-            </span>
-          )}
-          {offer.title}
-        </p>
-        {offer.description && (
-          <p className="text-sm text-white/90 mt-0.5 hidden sm:block">
-            {offer.description}
-          </p>
-        )}
-      </div>
-    </>
+    <BannerCard
+      key={key}
+      design={design}
+      guide={!active && !fallback}
+      onDismiss={() => {
+        dismiss(key);
+        sessionStorage.setItem('etf.homeBanner', key);
+      }}
+    />
   );
 }

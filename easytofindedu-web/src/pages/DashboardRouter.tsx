@@ -30,7 +30,7 @@ export default function DashboardRouter() {
         navigate('/hostel-dashboard', { replace: true });
         break;
       default:
-        navigate('/career-guidance', { replace: true });
+        navigate('/student', { replace: true });
     }
   }, [user, navigate]);
 

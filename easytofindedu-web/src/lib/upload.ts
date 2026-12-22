@@ -1,3 +1,4 @@
+import { serviceBase } from './endpoint';
 /**
  * Shared file-upload helper for both the institute and college registration flows.
  *
@@ -15,7 +16,7 @@
  * institute, college, and any future flow.
  */
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://easytofindedu.onrender.com/api/v1';
+const BASE = serviceBase;
 
 export async function uploadDraftFile({
   file: input,

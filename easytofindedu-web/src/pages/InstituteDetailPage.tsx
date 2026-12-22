@@ -3,6 +3,9 @@ import { CashbackStatus } from '../components/CashbackStatus';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { InstituteOffer, requestInstituteOffer } from '../components/InstituteOffer';
+import { InstituteFees } from '../components/InstituteFees';
+import { Gallery } from '../components/Gallery';
+import { ScheduleVisit } from '../components/ScheduleVisit';
 import { Link, useParams } from 'react-router-dom';
 import { fetchInstitute } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
@@ -10,27 +13,6 @@ import { facilityList, imageUrl, learningFeatureList, placeLine } from '../lib/f
 import { ErrorNote, Overline, Section, Spinner } from '../components/primitives';
 import { LineReveal, Reveal } from '../components/motion';
 import { Figure } from '../components/Figure';
-import type { Institute } from '../lib/types';
-
-function Gallery({ institute }: { institute: Institute }) {
-  const images = (institute.galleryImages ?? []).map(imageUrl).filter((u): u is string => Boolean(u));
-  if (images.length === 0) return null;
-
-  const [lead, ...rest] = images;
-
-  return (
-    <div className="mt-12 grid gap-3 md:grid-cols-3">
-      <div className="md:col-span-2">
-        <Figure src={lead} alt={institute.name} name={institute.name} ratio="aspect-[16/10]" />
-      </div>
-      <div className="grid grid-cols-3 gap-3 md:grid-cols-1">
-        {rest.slice(0, 3).map((src, i) => (
-          <Figure key={src} src={src} alt={`${institute.name} photograph ${i + 2}`} name={institute.name} ratio="aspect-square md:aspect-[16/9]" />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function Spec({ label, value }: { label: string; value?: string | number | null }) {
   if (value === null || value === undefined || value === '') return null;
@@ -44,7 +26,10 @@ function Spec({ label, value }: { label: string; value?: string | number | null 
 
 /** Upstream stores these policy fields as newline-separated lists. */
 function Prose({ text }: { text: string }) {
-  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
   if (lines.length > 1) {
     return (
       <ul className="mt-4 space-y-2">
@@ -62,7 +47,7 @@ function Prose({ text }: { text: string }) {
 
 export function InstituteDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, loading, error } = useAsync((signal) => fetchInstitute(id!, signal), [id]);
+  const { data, loading, error, retry } = useAsync((signal) => fetchInstitute(id!, signal), [id]);
 
   const { user, getToken } = useAuth();
   const token = user?.role === 'student' ? getToken() : null;
@@ -74,8 +59,18 @@ export function InstituteDetailPage() {
   const offer = key && offerResult?.key === key ? offerResult.offer : null;
   const unlocked = Boolean(offer?.details);
 
-  if (loading) return <Section><Spinner label="Loading institute" /></Section>;
-  if (error) return <Section className="py-20"><ErrorNote message={error} /></Section>;
+  if (loading)
+    return (
+      <Section>
+        <Spinner label="Loading institute" />
+      </Section>
+    );
+  if (error)
+    return (
+      <Section className="py-20">
+        <ErrorNote message={error} retry={retry} />
+      </Section>
+    );
   if (!data) return null;
 
   const institute = unlocked ? { ...data, ...offer?.details } : data;
@@ -97,24 +92,6 @@ export function InstituteDetailPage() {
   // `customLearningFeatures`.
   const learningFeatures = learningFeatureList(institute);
 
-  // GST label priority:
-  //   1. Explicit per-course `courseFees[].feeIncludesGst` values.
-  //   2. The legacy institute-level `feeIncludesGst` (older records).
-  //   3. Nothing — for records that never recorded GST data.
-  const gstLabel: string | null = (() => {
-    if (Array.isArray(institute.courseFees) && institute.courseFees.length > 0) {
-      const flags = institute.courseFees.map((c) => c.feeIncludesGst);
-      if (flags.every((f) => f === true)) return 'All courses: Inclusive of GST';
-      if (flags.every((f) => f === false)) return 'All courses: Exclusive of GST (GST charged extra)';
-      if (flags.some((f) => f === true) && flags.some((f) => f === false)) {
-        return 'GST inclusion varies by course';
-      }
-    }
-    if (institute.feeIncludesGst === true) return 'Inclusive of GST';
-    if (institute.feeIncludesGst === false) return 'Exclusive of GST (GST charged extra)';
-    return null;
-  })();
-
   return (
     <>
       <Section className="pt-10">
@@ -122,42 +99,53 @@ export function InstituteDetailPage() {
           ← All institutes
         </Link>
 
-        <header className="mt-7 grid gap-6 md:mt-10 md:gap-10 border-t border-night-800 pt-8 md:grid-cols-[1.7fr_1fr] md:items-end">
-          <div>
-            {place && <Overline>{place}</Overline>}
-            <LineReveal
-              as="h1"
-              className="mt-5 break-words font-display text-4xl text-ink sm:text-d2"
-              lines={[<>{institute.name.trim()}</>]}
-            />
-          </div>
+        <header className="property-heading">
+          <div className="property-info">
+            <div>
+              {place && <Overline>{place}</Overline>}
+              <LineReveal
+                as="h1"
+                className="mt-5 font-display text-d2 text-ink"
+                lines={[<>{institute.name.trim()}</>]}
+              />
+            </div>
 
-          <dl className="grid grid-cols-2 gap-6 md:pb-3">
-            {institute.establishedYear ? (
-              <div>
-                <dd className="font-display text-3xl tabular-nums text-ink">{institute.establishedYear}</dd>
-                <dt className="overline mt-2">Established</dt>
-              </div>
-            ) : null}
-            {institute.avgFacultyExperience ? (
-              <div>
-                <dd className="font-display text-3xl tabular-nums text-ink">
-                  {institute.avgFacultyExperience} yrs
-                </dd>
-                <dt className="overline mt-2">Avg. faculty</dt>
-              </div>
-            ) : null}
-          </dl>
+            <dl className="grid grid-cols-2 gap-6 md:pb-3">
+              {institute.establishedYear ? (
+                <div>
+                  <dd className="font-display text-3xl tabular-nums text-ink">{institute.establishedYear}</dd>
+                  <dt className="overline mt-2">Established</dt>
+                </div>
+              ) : null}
+              {institute.avgFacultyExperience ? (
+                <div>
+                  <dd className="font-display text-3xl tabular-nums text-ink">
+                    {institute.avgFacultyExperience} yrs
+                  </dd>
+                  <dt className="overline mt-2">Avg. faculty</dt>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+          <ScheduleVisit propertyId={institute._id} propertyType="institute" propertyName={institute.name} />
         </header>
 
         <ListingOffers key={institute._id} kind="institute" listingId={institute._id} />
-        <Gallery institute={institute} />
+        <Gallery
+          name={institute.name}
+          photos={[imageUrl(institute.coverImage), ...(institute.galleryImages ?? []).map(imageUrl)]}
+        />
         {!!institute.achievementPhotos?.length && (
           <section className="mt-10">
             <Overline>Achievements</Overline>
             <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
               {institute.achievementPhotos.map((url, index) => (
-                <Figure key={`${url}-${index}`} src={url} alt={`Institute achievement ${index + 1}`} name={institute.name} />
+                <Figure
+                  key={`${url}-${index}`}
+                  src={url}
+                  alt={`Institute achievement ${index + 1}`}
+                  name={institute.name}
+                />
               ))}
             </div>
           </section>
@@ -187,6 +175,14 @@ export function InstituteDetailPage() {
       <Section className="py-10 sm:py-16 md:py-20">
         <div id="institute-information" className="grid scroll-mt-24 gap-y-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-x-12 md:gap-y-16">
           <div>
+            <InstituteFees institute={institute} />
+            {!!institute.batchSchedule?.length && <section className="my-6">
+              <h2 className="text-xl font-semibold mb-3">Batch schedule</h2>
+              {institute.batchSchedule.map((batch, index) => <article key={index} className="border-t py-4">
+                <strong>{batch.batchName} · {batch.courseName}</strong>
+                <p>{[batch.startDate, batch.classTiming, batch.mode, batch.status].filter(Boolean).join(' · ')}</p>
+              </article>)}
+            </section>}
             {institute.about && (
               <Reveal>
                 <Overline>About</Overline>
@@ -204,63 +200,9 @@ export function InstituteDetailPage() {
                     <div key={policy.label} className="border-t border-cream-300 pt-6">
                       <h3 className="font-display text-xl text-ink">{policy.label}</h3>
                       <Prose text={policy.text!} />
-                      {policy.label === 'Fee clarity' && gstLabel && (
-                        <span className="mt-2 inline-block text-xs font-medium bg-gold-100 text-night-900 border border-gold-500/40 rounded-full px-3 py-1">
-                          {gstLabel}
-                        </span>
-                      )}
                     </div>
                   ))}
                 </div>
-              </Reveal>
-            )}
-
-            {institute.courseFees && institute.courseFees.length > 0 && (
-              <Reveal className="mt-16">
-                <Overline>{unlocked ? 'Courses & Fees' : 'Courses'}</Overline>
-                <ul className="mt-6 space-y-4">
-                  {institute.courseFees.map((fee, i) => {
-                    const total = unlocked ? fee.totalPayableAmount : undefined;
-                    return (
-                      <li key={(fee.courseId || fee.courseName || i) + ''} className="border-t border-cream-300 py-4">
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                          <h3 className="font-display text-lg text-ink">
-                            {fee.courseName || `Course ${i + 1}`}
-                          </h3>
-                          {total ? (
-                            <div className="sm:text-right">
-                              <span className="font-display text-2xl text-ink tabular-nums">₹{total}</span>
-                              <span className="ml-2 text-[10px] uppercase tracking-wider text-ink-500 align-middle">
-                                {fee.feeIncludesGst ? 'incl. GST' : '+ GST'}
-                              </span>
-                            </div>
-                          ) : null}
-                        </div>
-                        {[fee.category, fee.duration, fee.mode].some(Boolean) && (
-                          <p className="mt-2 text-sm text-ink-600">
-                            {[fee.category, fee.duration, fee.mode].filter(Boolean).join(' · ')}
-                          </p>
-                        )}
-                        {fee.eligibility && <p className="mt-2 text-sm text-ink-600">Eligibility: {fee.eligibility}</p>}
-                        {fee.description && <Prose text={fee.description} />}
-                        {unlocked && (fee.registrationFee || fee.admissionFee || fee.courseFee || fee.monthlyFee || fee.quarterlyFee || fee.materialFee || fee.kitFee || fee.examFee || fee.certificationFee || fee.otherCharges) ? (
-                          <ul className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 text-xs text-ink-500">
-                            {fee.registrationFee ? <li>Booking Amount: ₹{fee.registrationFee}</li> : null}
-                            {fee.admissionFee ? <li>Admission: ₹{fee.admissionFee}</li> : null}
-                            {fee.courseFee ? <li>Course: ₹{fee.courseFee}</li> : null}
-                            {fee.monthlyFee ? <li>Monthly: ₹{fee.monthlyFee}</li> : null}
-                            {fee.quarterlyFee ? <li>Quarterly: ₹{fee.quarterlyFee}</li> : null}
-                            {fee.materialFee ? <li>Material: ₹{fee.materialFee}</li> : null}
-                            {fee.kitFee ? <li>Kit: ₹{fee.kitFee}</li> : null}
-                            {fee.examFee ? <li>Exam: ₹{fee.examFee}</li> : null}
-                            {fee.certificationFee ? <li>Certification: ₹{fee.certificationFee}</li> : null}
-                            {fee.otherCharges ? <li>Other: ₹{fee.otherCharges}</li> : null}
-                          </ul>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
               </Reveal>
             )}
 
@@ -307,7 +249,7 @@ export function InstituteDetailPage() {
           <aside>
             <Overline>Details</Overline>
             <dl className="mt-6">
-              <Spec label="Category" value={institute.category} />
+              <Spec label="Category" value={institute.categories?.join(', ') || institute.category} />
               {institute.instituteTypes && institute.instituteTypes.length > 0 && (
                 <div className="border-t border-cream-300 py-5">
                   <dt className="overline">Institute type</dt>
@@ -400,9 +342,7 @@ export function InstituteDetailPage() {
                       <dd className="mt-2 text-sm text-ink-600 space-y-1">
                         {branch.address && <p>{branch.address}</p>}
                         {(branch.city || branch.area) && (
-                          <p>
-                            {[branch.area, branch.city].filter(Boolean).join(', ')}
-                          </p>
+                          <p>{[branch.area, branch.city].filter(Boolean).join(', ')}</p>
                         )}
                         {unlocked && branch.contactPhone && <p>{branch.contactPhone}</p>}
                         {unlocked && branch.contactEmail && <p>{branch.contactEmail}</p>}
@@ -413,7 +353,7 @@ export function InstituteDetailPage() {
               </div>
             )}
 
-            {unlocked && institute.websiteUrl && (
+            {unlocked && institute.websiteUrl && /^https?:\/\//i.test(institute.websiteUrl) && (
               <a
                 href={institute.websiteUrl}
                 target="_blank"
@@ -421,7 +361,9 @@ export function InstituteDetailPage() {
                 className="group mt-8 inline-flex items-center gap-3 bg-night-900 px-7 py-4 text-sm text-cream-100 transition-colors duration-500 hover:bg-gold-700"
               >
                 Visit website
-                <span className="transition-transform duration-500 ease-editorial group-hover:translate-x-1">↗</span>
+                <span className="transition-transform duration-500 ease-editorial group-hover:translate-x-1">
+                  ↗
+                </span>
               </a>
             )}
 
@@ -430,7 +372,10 @@ export function InstituteDetailPage() {
                 <Overline>Nearby</Overline>
                 <ul className="mt-5">
                   {institute.location.distanceFromLandmarks.map((entry, i) => (
-                    <li key={i} className="flex items-baseline justify-between gap-4 border-t border-cream-300 py-3 text-sm">
+                    <li
+                      key={i}
+                      className="flex items-baseline justify-between gap-4 border-t border-cream-300 py-3 text-sm"
+                    >
                       <span className="text-ink-600">{entry.landmarkName}</span>
                       <span className="tabular-nums text-ink-400">{entry.distanceInKm} km</span>
                     </li>

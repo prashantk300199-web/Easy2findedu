@@ -1,11 +1,11 @@
+import { serviceBase } from '../lib/endpoint';
 // Simple, framework-agnostic client for the AI Counselor endpoint.
 // Sends the full conversation (frontend-owned) with each request.
 // If a student JWT is in localStorage, it is sent so the backend can
 // personalise the AI's answer using the student's profile.
 
 const API_BASE =
-  (import.meta.env?.VITE_API_BASE_URL as string | undefined) ??
-  'https://easytofindedu.onrender.com/api/v1';
+  serviceBase;
 
 function getToken(): string | null {
   try {

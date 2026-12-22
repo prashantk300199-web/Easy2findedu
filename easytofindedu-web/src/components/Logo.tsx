@@ -31,7 +31,7 @@ export function LogoMark({ size = 40, className }: { size?: number; className?: 
       aria-hidden
     >
       <img
-        src="/logo.jpg"
+        src="/logo-small.jpg" width={Math.round(imgW)} height={Math.round(imgH)}
         alt=""
         style={{
           width: imgW,
@@ -63,11 +63,9 @@ export function Wordmark({ light = false, size = 40 }: { light?: boolean; size?:
       <span className="flex flex-col leading-none">
         <span className="font-display text-[19px] tracking-tight">
           <span className={light ? 'text-cream-100' : 'text-night-800'}>EasyToFind</span>
-          <span className="text-gold-500">Edu</span>
+          <span className={light?"text-gold-300":"text-[#087F75]"}>Edu</span>
         </span>
-        <span className={cx('mt-1.5 text-[8px] uppercase tracking-overline', light ? 'text-gold-400' : 'text-gold-700')}>
-          Trusted Platform
-        </span>
+
       </span>
     </Link>
   );

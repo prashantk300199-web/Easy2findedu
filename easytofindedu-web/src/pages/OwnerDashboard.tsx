@@ -1,10 +1,11 @@
 import { OwnerListingOffers } from '../components/ListingOffers';
+import { serviceBase } from '../lib/endpoint';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { motion } from 'framer-motion';
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://easytofindedu.onrender.com/api/v1';
+const BASE = serviceBase;
 
 function authFetch(path: string, token: string | null, options: RequestInit = {}) {
   return fetch(`${BASE}${path}`, {

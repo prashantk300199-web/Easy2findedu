@@ -1,8 +1,10 @@
 import { ListingOffers } from '../components/ListingOffers';
+import {Gallery} from '../components/Gallery'
+import {ScheduleVisit} from '../components/ScheduleVisit'
 import { Link, useParams } from 'react-router-dom';
 import { fetchCollege } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
-import { getCollegeImage } from '../lib/format';
+import { getCollegeImage,imageUrl } from '../lib/format';
 import { ErrorNote, Overline, Section, Spinner, Tag } from '../components/primitives';
 import { LineReveal, Reveal } from '../components/motion';
 import { Figure } from '../components/Figure';
@@ -102,7 +104,7 @@ export function CollegeDetailPage() {
           ← All colleges
         </Link>
 
-        <header className="mt-10 grid gap-10 border-t border-night-800 pt-8 md:grid-cols-[1fr_200px] md:items-start">
+        <header className="property-heading"><div className="property-info">
           <div>
             {college.collegeType && <Overline>{college.collegeType}</Overline>}
             <LineReveal
@@ -117,8 +119,8 @@ export function CollegeDetailPage() {
             </div>
           </div>
 
-          <Figure src={getCollegeImage(college)} alt={college.name} name={college.name} ratio="aspect-square" />
-        </header>
+          </div><ScheduleVisit propertyId={college._id} propertyType="college" propertyName={college.name}/></header><Gallery name={college.name} photos={[getCollegeImage(college),...(college.bannerImages??[]).map(imageUrl)]}/><div className="actions">{college.contact?.phone&&<a href={"tel:"+college.contact.phone}>Call college</a>}{college.contact?.email&&<a href={"mailto:"+college.contact.email}>Email admissions</a>}</div>
+
         <ListingOffers key={college._id} kind="college" listingId={college._id} />
 
         {stats.length > 0 && (
@@ -145,7 +147,9 @@ export function CollegeDetailPage() {
               </Reveal>
             )}
 
-            {college.coursesOffered?.length ? (
+            {Array.isArray(college.ownerCourses)&&college.ownerCourses.some(x=>x?.name)&&<section className="programs mt-6"><h2>Course information</h2>{college.ownerCourses.filter(c=>c?.name).map((c,i)=><details key={i}><summary>{c.name}</summary><p>{[c.degree,c.stream,c.duration,c.durationType].filter(Boolean).join(' · ')}</p>{c.eligibility&&<p>Eligibility · {c.eligibility}</p>}{c.entranceExam&&<p>Entrance exam · {c.entranceExam}</p>}{c.admissionMode&&<p>Admission · {c.admissionMode}</p>}<p>{Number(c.courseFee)>0?'Listed course fee · '+rupees.format(Number(c.courseFee)):'Ask admissions for the fee breakdown.'}</p>{c.description&&<p>{c.description}</p>}</details>)}</section>}
+{!college.ownerCourses?.length&&!college.coursesOffered?.length&&<p className="my-5">Course and fee information is not published yet. Ask the college for the current prospectus.</p>}
+{college.coursesOffered?.length ? (
               <Reveal className="mt-16">
                 <Overline>Courses offered</Overline>
                 <div className="mt-8">
@@ -235,6 +239,4 @@ export function CollegeDetailPage() {
           </aside>
         </div>
       </Section>
-    </>
-  );
-}
+    </>);}

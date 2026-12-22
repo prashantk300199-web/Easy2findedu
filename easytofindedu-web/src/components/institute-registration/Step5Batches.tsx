@@ -23,6 +23,7 @@ interface Batch {
 interface Course {
   id: string;
   courseName: string;
+  name?: string;
 }
 
 interface Step5BatchesProps {
@@ -109,7 +110,7 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
     setFormData({
       ...formData,
       courseId,
-      courseName: course ? course.courseName : ''
+      courseName: course ? course.courseName || course.name || '' : ''
     });
   };
 
@@ -192,7 +193,7 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
           <div>
             <p className="text-sm font-medium text-cream-100">No Courses Available</p>
             <p className="text-sm text-cream-100/60 mt-1">
-              Please add courses in Step 4 before creating batches. Batches need to be linked to courses.
+              Please add courses under Courses before creating batches. Batches need to be linked to courses.
             </p>
           </div>
         </div>
@@ -351,7 +352,7 @@ const Step5Batches: React.FC<Step5BatchesProps> = ({ data, coursesData, onChange
                 <option value="">Select Course</option>
                 {courses.map(course => (
                   <option key={course.id} value={course.id}>
-                    {course.courseName}
+                    {course.courseName || course.name}
                   </option>
                 ))}
               </select>

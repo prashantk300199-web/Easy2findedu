@@ -1,3 +1,5 @@
+import {Programmes} from '../../components/Programmes'
+import {useRef} from 'react'
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getNodes, type CareerNode } from '../../services/career.service';
@@ -47,8 +49,10 @@ export default function CareerExplorerPage() {
   const [error, setError] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
+  const revision=useRef(0)
   const fetchNodes = useCallback(async (resetPage = false) => {
-    if (resetPage) setPage(1);
+    const request=++revision.current;
+    if(resetPage)setPage(1);
     setLoading(true);
     setError('');
     try {
@@ -60,6 +64,8 @@ export default function CareerExplorerPage() {
         page: resetPage ? 1 : page,
         limit: 24,
       });
+      if(request!==revision.current)return;
+      if(!Array.isArray(res?.nodes)||!res?.pagination)throw new Error('Invalid career data.');
       if (resetPage) {
         setNodes(res.nodes);
       } else {
@@ -68,19 +74,15 @@ export default function CareerExplorerPage() {
       setTotalPages(res.pagination.totalPages);
       setTotal(res.pagination.total);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load careers');
+      if(request===revision.current)setError(err instanceof Error ? err.message : 'Failed to load careers');
     } finally {
-      setLoading(false);
+      if(request===revision.current)setLoading(false);
     }
-  }, [query, selectedQualification, selectedDifficulty, sortBy, page]);
-
-  useEffect(() => { fetchNodes(true); }, [selectedArea, selectedQualification, selectedDifficulty, sortBy]);
-
-  // Search debounce
-  useEffect(() => {
-    const timer = setTimeout(() => fetchNodes(true), 400);
-    return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, selectedArea, selectedQualification, selectedDifficulty, sortBy, page])
+ useEffect(()=>{
+ const timer=setTimeout(()=>void fetchNodes(true),query?320:0)
+ return ()=>{clearTimeout(timer);revision.current++}
+ },[query,selectedArea,selectedQualification,selectedDifficulty,sortBy])
 
   const loadMore = () => {
     if (page < totalPages) setPage((p) => p + 1);
@@ -98,7 +100,7 @@ export default function CareerExplorerPage() {
     setQuery('');
   };
 
-  const hasFilters = selectedQualification || selectedDifficulty || query;
+  const hasFilters = selectedArea || selectedQualification || selectedDifficulty || query;
 
   return (
     <div className="min-h-screen bg-cream">
@@ -106,9 +108,9 @@ export default function CareerExplorerPage() {
       <div className="bg-night-900 py-14 md:py-20">
         <div className="max-w-page mx-auto px-6 md:px-12">
           <p className="text-gold-500/70 text-sm font-mono tracking-widest mb-3">CAREER EXPLORER</p>
-          <h1 className="font-display text-d2 text-cream-100 mb-4">Find Your Right Career</h1>
+          <h1 className="font-display text-d2 text-cream-100 mb-4">Explore career paths</h1>
           <p className="text-cream-100/50 text-base max-w-xl">
-            Browse careers, compare options, and build a roadmap — all backed by your profile.
+            Search published programmes and explore study options by subject.
           </p>
         </div>
       </div>
@@ -121,9 +123,9 @@ export default function CareerExplorerPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
-              type="text"
+              type="text" aria-label="Search careers"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {setQuery(e.target.value);setSelectedArea("")}}
               placeholder="Search careers, courses, skills..."
               className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-night-100 border border-night-200 text-night-800 text-sm focus:border-gold-500 focus:outline-none placeholder:text-night-600/30"
             />
@@ -240,13 +242,16 @@ export default function CareerExplorerPage() {
             <Spinner size="lg" />
           </div>
         ) : error ? (
-          <div className="text-center py-16">
-            <p className="text-red-500/70 text-sm mb-4">{error}</p>
+          <>
+          <div className="text-center py-4" role="alert">
+            <p className="text-red-800 text-sm mb-2">Career paths could not be loaded. {error}</p>
             <button onClick={() => fetchNodes(true)} className="text-sm text-night-700/60 hover:text-night-700 underline">
               Try again
             </button>
           </div>
-        ) : nodes.length === 0 ? (
+          {!selectedQualification && !selectedDifficulty && !selectedArea && <Programmes query={query}/>}
+          </>
+        ) : nodes.length === 0 && !selectedQualification&&!selectedDifficulty&&!selectedArea ? <Programmes query={query}/> : nodes.length === 0 ? (
           <div className="text-center py-24">
             <div className="w-16 h-16 rounded-full bg-night-100/50 flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-night-600/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -264,7 +269,7 @@ export default function CareerExplorerPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
               {nodes.map((node) => (
                 <CareerNodeCard key={node._id} node={node} />
               ))}

@@ -1,0 +1,235 @@
+.offer-ribbon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  container-type: inline-size;
+  --tone: #075e58;
+  --accent: #91ead3;
+  --paper: #fff;
+  color: var(--paper);
+  background: var(--tone);
+  border: 1px solid #142b4912;
+  text-align: left;
+}
+.home > .offer-ribbon {
+  margin-bottom: 22px;
+}
+.offer-ribbon.tone-navy {
+  --tone: #193653;
+  --accent: #badbff;
+}
+.offer-ribbon.tone-gold {
+  --tone: #fff1d4;
+  --accent: #e5a634;
+  --paper: #142b49;
+  border-color: #eed9af;
+}
+.offer-ribbon .ribbon-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: 124px;
+  color: inherit;
+  padding: 22px 68px 22px 32px;
+  overflow: hidden;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.offer-ribbon .ribbon-body:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -4px;
+}
+.ribbon-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 76px;
+  position: relative;
+}
+.ribbon-art:before,
+.ribbon-art:after {
+  content: '';
+  position: absolute;
+  border: 1px solid var(--accent);
+  opacity: 0.38;
+  border-radius: 100%;
+  width: 210px;
+  height: 210px;
+  left: -78px;
+  top: -67px;
+}
+.ribbon-art:after {
+  width: 250px;
+  height: 250px;
+  left: -98px;
+  top: -87px;
+}
+.ribbon-art > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  transform: rotate(-10deg);
+  background: var(--accent);
+  color: #142b49;
+  box-shadow: 5px 6px 0 #142b4915;
+}
+.ribbon-art svg {
+  width: 37px;
+  height: 37px;
+  stroke-width: 1.8;
+}
+.tone-gold .ribbon-art > span {
+  background: #ffcf69;
+}
+.offer-ribbon .ribbon-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.ribbon-copy strong {
+  font: 750 clamp(19px, 2.25cqw, 26px)/1.24 var(--heading);
+  letter-spacing: -0.035em;
+  color: inherit;
+}
+.ribbon-copy > span {
+  font:
+    450 14px/1.5 'Inter Variable',
+    system-ui,
+    sans-serif;
+  color: inherit;
+}
+.ribbon-cta {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 18px;
+  background: white;
+  color: #142b49;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  max-width: 30%;
+}
+.tone-gold .ribbon-cta {
+  background: #142b49;
+  color: white;
+}
+.ribbon-cta svg {
+  flex: none;
+  transition: transform 0.15s;
+}
+.ribbon-body:hover .ribbon-cta svg {
+  transform: translateX(3px);
+}
+.offer-ribbon > button,
+.offer-ribbon > .ribbon-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  z-index: 1;
+}
+.offer-ribbon > button:hover {
+  background: #80808020;
+  border-radius: 50%;
+}
+.offer-ribbon.artwork .ribbon-body {
+  padding: 0;
+  min-height: 0;
+}
+.offer-ribbon.artwork :is(img, picture) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+  object-fit: contain;
+}
+.offer-ribbon.artwork :is(button, .ribbon-close) {
+  border-radius: 50%;
+  background: #102b47db;
+  color: white;
+}
+@container (max-width:720px) {
+  .offer-ribbon .ribbon-body {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 12px 14px;
+    padding: 20px 40px 18px 16px;
+    min-height: 0;
+  }
+  .ribbon-art {
+    width: 46px;
+    height: 46px;
+    align-self: start;
+  }
+  .ribbon-art > span {
+    height: 44px;
+    width: 44px;
+    border-radius: 12px;
+  }
+  .ribbon-art svg {
+    height: 26px;
+    width: 26px;
+  }
+  .ribbon-art:before,
+  .ribbon-art:after {
+    display: none;
+  }
+  .ribbon-copy strong {
+    font-size: 18px;
+  }
+  .ribbon-copy > span {
+    font-size: 13px;
+  }
+  .ribbon-cta {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+    font-size: 13px;
+    min-height: 44px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .offer-ribbon.artwork .ribbon-body {
+    display: block;
+  }
+}
+@container (max-width:360px) {
+  .offer-ribbon .ribbon-body {
+    grid-template-columns: 1fr;
+    padding: 17px 40px 16px 17px;
+    gap: 10px;
+  }
+  .ribbon-art {
+    display: none;
+  }
+  .ribbon-cta {
+    grid-column: 1;
+  }
+}
+@media (max-width: 767px) {
+  .home > .offer-ribbon {
+    margin-bottom: 14px;
+  }
+}

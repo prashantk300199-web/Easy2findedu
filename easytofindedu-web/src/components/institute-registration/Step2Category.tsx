@@ -241,29 +241,38 @@ const readInitialPrimary = (data: any): string => {
   return data?.primaryCategory || data?.category?.primary || '';
 };
 
+function initialCategories(data: any): string[] {
+  const values = data?.primaryCategories?.length ? data.primaryCategories : [readInitialPrimary(data)];
+  return [...new Set<string>(values.filter(Boolean))];
+}
+
 export default function Step2Category({ data, onNext, onBack, onSaveDraft, loading }: Step2Props) {
-  const [primaryCategory, setPrimaryCategory] = useState<string>(readInitialPrimary(data));
+  const [categories, setCategories] = useState(() => initialCategories(data));
+  const primaryCategory = categories[0];
   const [selectedSubs, setSelectedSubs] = useState<string[]>(readInitialSubcategories(data));
   const [customSubInput, setCustomSubInput] = useState('');
   const [errors, setErrors] = useState<any>({});
 
   // Re-sync local state if the parent passes new draft data (e.g. on initial load).
   useEffect(() => {
-    setPrimaryCategory(readInitialPrimary(data));
+    setCategories(initialCategories(data));
     setSelectedSubs(readInitialSubcategories(data));
   }, [data]);
 
-  const selectedCategory = useMemo(
-    () => CATEGORIES.find(cat => cat.primary === primaryCategory),
-    [primaryCategory]
-  );
+  const selectedCategory = useMemo(() => categories.length ? {
+    primary: categories.join(', '),
+    subcategories: [...new Set(CATEGORIES.filter(cat => categories.includes(cat.primary)).flatMap(cat => cat.subcategories))]
+  } : null, [categories]);
 
   const handleCategorySelect = (primary: string) => {
-    setPrimaryCategory(primary);
-    // Reset subcategories when the parent category changes — subcategories
-    // are domain-specific and a previous selection in a different domain
-    // is no longer meaningful.
-    setSelectedSubs([]);
+    const removing = categories.includes(primary);
+    const next = removing ? categories.filter(value => value !== primary) : [...categories, primary];
+    setCategories(next);
+    if (removing) {
+      const removed = CATEGORIES.find(cat => cat.primary === primary)?.subcategories || [];
+      setSelectedSubs(prev => prev.filter(sub => !removed.includes(sub) ||
+        CATEGORIES.some(cat => next.includes(cat.primary) && cat.subcategories.includes(sub))));
+    }
     setCustomSubInput('');
     if (errors.primaryCategory) setErrors((prev: any) => ({ ...prev, primaryCategory: '' }));
   };
@@ -293,13 +302,14 @@ export default function Step2Category({ data, onNext, onBack, onSaveDraft, loadi
 
   const validate = () => {
     const newErrors: any = {};
-    if (!primaryCategory) newErrors.primaryCategory = 'Please select a primary category';
+    if (!primaryCategory) newErrors.primaryCategory = 'Please select at least one category';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const persist = () => ({
     primaryCategory,
+    primaryCategories: categories,
     subcategories: selectedSubs
   });
 
@@ -316,24 +326,24 @@ export default function Step2Category({ data, onNext, onBack, onSaveDraft, loadi
     <div className="bg-night-800 border border-night-700 p-8 rounded-lg shadow-2xl">
       <h2 className="font-display text-3xl text-cream-100 mb-2">Category</h2>
       <p className="text-cream-100/60 mb-8">
-        Select the category that best describes your institute. You can pick multiple target examinations / programs.
+        Choose all categories you teach, then select exams such as NEET UG and JEE Main.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Primary Category */}
         <div>
           <label className="block text-sm font-semibold text-cream-100 mb-4">
-            Primary Category <span className="text-red-400">*</span>
+            Categories · Select all that apply <span className="text-red-400">*</span>
           </label>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {CATEGORIES.map((category) => {
               const Icon = category.icon;
-              const isSelected = primaryCategory === category.primary;
+              const isSelected = categories.includes(category.primary);
 
               return (
                 <button
-                  key={category.primary}
+                  key={category.primary} aria-pressed={isSelected}
                   type="button"
                   onClick={() => handleCategorySelect(category.primary)}
                   className={`p-5 border-2 rounded-lg text-left transition-all ${
@@ -400,7 +410,7 @@ export default function Step2Category({ data, onNext, onBack, onSaveDraft, loadi
                   <button
                     type="button"
                     key={sub}
-                    onClick={() => toggleSubcategory(sub)}
+                    aria-pressed={isChecked} onClick={() => toggleSubcategory(sub)}
                     className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left text-sm transition-all ${
                       isChecked
                         ? 'bg-gold-500/20 border-gold-500 text-gold-200'

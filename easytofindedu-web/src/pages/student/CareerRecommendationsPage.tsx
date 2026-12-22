@@ -164,8 +164,8 @@ export default function CareerRecommendationsPage() {
             to="/career-explorer"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-night-800 text-cream-100 text-sm font-medium hover:bg-night-900 transition-colors"
           >
-            Browse Careers →
-          </Link>
+            Browse careers →
+          </Link> <Link className="btn" to="/career/chat">Ask the AI counsellor</Link>
         </div>
       </div>
     );

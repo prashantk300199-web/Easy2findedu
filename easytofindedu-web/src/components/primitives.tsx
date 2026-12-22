@@ -56,11 +56,11 @@ export function Spinner({ label = 'Loading', light = false, size = 'md' }: { lab
   );
 }
 
-export function ErrorNote({ message }: { message: string }) {
+export function ErrorNote({ message,retry }: { message: string; retry?:()=>void }) {
   return (
-    <div className="border-l-2 border-wine bg-cream-200 px-8 py-7">
+    <div role="alert" className="border-l-2 border-wine bg-cream-200 px-8 py-7">
       <p className="overline text-wine">Unable to load</p>
-      <p className="mt-3 text-sm text-ink-700">{message}</p>
+      <p className="mt-3 text-sm text-ink-700">{message}</p><button className="btn mt-4" onClick={retry ?? (()=>location.reload())}>Try again</button>
     </div>
   );
 }

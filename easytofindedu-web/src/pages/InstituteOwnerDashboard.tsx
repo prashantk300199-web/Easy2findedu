@@ -24,19 +24,16 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import * as draftService from '../services/instituteDraft.service';
 
-const TOTAL_STEPS = 14;
+import { offeringSteps, profileProgress, profileSteps } from '../lib/instituteSteps';
+const TOTAL_STEPS = profileSteps.length;
 
 const STEP_LABELS = [
   'Institute Info',
   'Category',
   'Location & Contact',
-  'Courses',
-  'Batches & Schedule',
   'Learning Experience',
   'Facilities',
   'Faculty',
-  'Fees & Scholarships',
-  'Admission',
   'Career Outcomes',
   'Results',
   'Gallery',
@@ -196,6 +193,17 @@ export default function InstituteOwnerDashboard() {
       </div>
 
       <div className="max-w-page mx-auto px-6 md:px-12 py-10 md:py-12">
+      <section className="rounded-xl border border-night-700 bg-night-800 p-5 mb-8">
+        <h2 className="text-xl font-semibold text-cream-100">Courses & batches</h2>
+        <p className="my-3 text-sm text-cream-100/70">{isVerified
+          ? 'Add a course first, then link a batch to it. Publish your changes on the review screen.'
+          : 'Submit your institute profile first. Courses, batches and fees unlock after admin approval.'}</p>
+        {isVerified && <div className="flex flex-wrap gap-3">
+          {['Manage courses', 'Manage batches', 'Fees & scholarships', 'Admissions'].map((label, i) =>
+            <button key={label} className="rounded-lg bg-gold-500 text-night-900 font-semibold px-5 py-3"
+              onClick={() => navigate('/institute-owner/register?section=' + offeringSteps[i])}>{label}</button>)}
+        </div>}
+      </section>
         {draftStatus ? (
           <DashboardContent
             draftStatus={draftStatus}
@@ -321,7 +329,7 @@ function ProgressTimeline({ currentStep, status }: { currentStep: number; status
     status === 'rejected' ||
     status === 'changes_requested'
       ? TOTAL_STEPS
-      : Math.max(0, Math.min(TOTAL_STEPS, currentStep || 0));
+      : Math.max(0, Math.min(TOTAL_STEPS, profileProgress(currentStep)));
 
   return (
     <div>
@@ -347,7 +355,7 @@ function ProgressTimeline({ currentStep, status }: { currentStep: number; status
       </div>
 
       {/* Step pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
         {STEP_LABELS.map((label, i) => {
           const isDone = i < completed;
           const isCurrent = i === completed && completed < TOTAL_STEPS;
@@ -513,7 +521,7 @@ function DashboardContent(props: any) {
           label="Steps Done"
           value={
             isDraftLike
-              ? `${draftStatus?.currentStep || 0} / ${TOTAL_STEPS}`
+              ? `${profileProgress(draftStatus?.currentStep)} / ${TOTAL_STEPS}`
               : `${TOTAL_STEPS} / ${TOTAL_STEPS}`
           }
           icon={FileCheck}
@@ -687,8 +695,7 @@ function EmptyState({ onStartNew }: { onStartNew: () => void }) {
         Start your <em className="italic text-gold-500">institute's journey</em>
       </h2>
       <p className="mt-4 text-sm text-cream-100/50 max-w-md mx-auto">
-        Register your institute on EasyToFindEdu to be discovered by thousands of students and
-        parents across India.
+        Submit your institute details for review. You can save your progress and return later.
       </p>
       <button
         onClick={onStartNew}

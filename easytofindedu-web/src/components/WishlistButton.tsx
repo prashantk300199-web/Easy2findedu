@@ -1,191 +1,174 @@
+import { Heart } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { motion } from 'framer-motion';
+import { serviceBase } from '../lib/endpoint';
+import { imageUrl, hostelPlace } from '../lib/format';
+import type { Hostel } from '../lib/types';
+import { ErrorNote, Spinner } from './primitives';
 
-interface WishlistButtonProps {
-  itemId: string;
-  itemType: 'hostel' | 'college' | 'institute';
-  compact?: boolean;
+const endpoint = serviceBase + '/student/auth/wishlist';
+let pending: { token: string; request: Promise<Hostel[]> } | undefined;
+function load(token: string) {
+  if (pending?.token === token) return pending.request;
+  const request = fetch(endpoint, {
+    headers: { Authorization: 'Bearer ' + token },
+    credentials: 'include',
+    signal: AbortSignal.timeout(16000),
+  })
+    .then(async (r) => {
+      if (!r.ok) throw Error('Could not load saved hostels (' + r.status + ').');
+      const { data } = await r.json();
+      if (!Array.isArray(data)) throw Error('Unexpected response for saved hostels.');
+      return data.filter((x) => x?._id);
+    })
+    .finally(() => {
+      if (pending?.request === request) pending = undefined;
+    });
+  pending = { token, request };
+  return request;
 }
-
-export function WishlistButton({ itemId, itemType: _itemType, compact = false }: WishlistButtonProps) {
-  const { user, getToken } = useAuth();
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [loading, setLoading] = useState(false);
-
+function useSaved() {
+  const { user, getToken } = useAuth(),
+    token = user?.role === 'student' ? getToken() : null;
+  const [items, set] = useState<Hostel[]>([]),
+    [error, fail] = useState(''),
+    [loading, busy] = useState(!!token),
+    [n, next] = useState(0);
   useEffect(() => {
-    if (user) {
-      checkWishlistStatus();
-    }
-  }, [user, itemId]);
-
-  const checkWishlistStatus = async () => {
-    try {
-      const token = getToken();
-      const res = await fetch(`https://easytofindedu.onrender.com/api/v1/student/auth/wishlist`, {
-        headers: { Authorization: `Bearer ${token}` },
-        credentials: 'include'
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const list: any[] = data.data ?? [];
-      setIsWishlisted(list.some((w: any) => {
-        const wId = typeof w === 'string' ? w : (w._id ?? w);
-        return wId === itemId;
-      }));
-    } catch {
-      // silently fail
-    }
-  };
-
-  const toggleWishlist = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (!user) {
-      alert('Please login to add to wishlist');
+    if (!token) {
+      set([]);
+      fail('');
+      busy(false);
       return;
     }
-
-    setLoading(true);
-    try {
-      const token = getToken();
-      const res = await fetch(`https://easytofindedu.onrender.com/api/v1/student/auth/wishlist/${itemId}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include'
-      });
-
-      if (res.ok) {
-        setIsWishlisted(!isWishlisted);
-        const data = await res.json();
-        console.log('Wishlist updated:', data.message);
-      } else {
-        const err = await res.json().catch(() => ({}));
-        console.error('Wishlist error:', err);
-        alert(err.message || 'Failed to update wishlist');
-      }
-    } catch (error) {
-      console.error('Wishlist error:', error);
-      alert('Failed to update wishlist');
-    } finally {
-      setLoading(false);
+    let current = true;
+    function refresh() {
+      next((i) => i + 1);
     }
-  };
-
-  if (compact) {
-    return (
-      <button
-        onClick={toggleWishlist}
-        disabled={loading}
-        className={`p-2 transition-all ${
-          isWishlisted ? 'text-red-500' : 'text-gray-400 hover:text-red-500'
-        }`}
-        title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-      >
-        {isWishlisted ? '❤️' : '🤍'}
-      </button>
-    );
+    window.addEventListener('saved-hostels', refresh);
+    busy(true);
+    fail('');
+    load(token)
+      .then((data) => {
+        if (current) set(data);
+      })
+      .catch((e) => {
+        if (current) fail(e.message);
+      })
+      .finally(() => {
+        if (current) busy(false);
+      });
+    return () => {
+      current = false;
+      window.removeEventListener('saved-hostels', refresh);
+    };
+  }, [token, n]);
+  return { items, error, loading, token, retry: () => next((i) => i + 1) };
+}
+export function WishlistButton({
+  itemId,
+  compact,
+}: {
+  itemId: string;
+  itemType: 'hostel';
+  compact?: boolean;
+}) {
+  const { user } = useAuth(),
+    { items, token, error, loading, retry } = useSaved(),
+    navigate = useNavigate();
+  const [saving, wait] = useState(false);
+  if (user && user.role !== 'student') return null;
+  const saved = items.some((x) => x._id === itemId),
+    title = error ? 'Retry saved hostels' : saved ? 'Remove from saved' : 'Save hostel';
+  async function toggle() {
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    if (error) {
+      retry();
+      return;
+    }
+    wait(true);
+    try {
+      const res = await fetch(endpoint + '/' + encodeURIComponent(itemId), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+        credentials: 'include',
+      });
+      if (!res.ok) throw Error('Could not update saved hostels (' + res.status + ').');
+      pending = undefined;
+      window.dispatchEvent(new Event('saved-hostels'));
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : 'Could not save. Please retry.');
+    } finally {
+      wait(false);
+    }
   }
-
   return (
-    <motion.button
-      whileTap={{ scale: 0.95 }}
-      onClick={toggleWishlist}
-      disabled={loading}
-      className={`text-[10px] uppercase tracking-wide2 border px-3 py-1.5 transition-colors ${
-        isWishlisted
-          ? 'bg-cream-100 border-cream-300 text-gold-700'
-          : 'bg-cream-50 border-cream-300 text-ink-500 hover:border-gold-500/40 hover:text-gold-700'
-      }`}
+    <button
+      type="button"
+      className={compact ? 'save' : 'inline-flex items-center gap-2 border bg-white px-3 text-sm'}
+      title={title}
+      aria-label={title}
+      aria-pressed={saved}
+      onClick={toggle}
+      disabled={loading || saving}
     >
-      {isWishlisted ? '❤️ Wishlisted' : '🤍 Add to Wishlist'}
-    </motion.button>
+      <Heart size={19} fill={saved ? 'currentColor' : 'none'} />
+      {!compact && title}
+    </button>
   );
 }
-
-// Wishlist Page Component
 export function WishlistPage() {
-  const { user, getToken } = useAuth();
-  const [wishlist, setWishlist] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (user) {
-      loadWishlist();
-    }
-  }, [user]);
-
-  const loadWishlist = async () => {
-    try {
-      const token = getToken();
-      const res = await fetch('https://easytofindedu.onrender.com/api/v1/student/auth/wishlist', {
-        headers: { Authorization: `Bearer ${token}` },
-        credentials: 'include'
-      });
-      const data = await res.json();
-      setWishlist(data.data || []);
-    } catch (error) {
-      console.error('Failed to load wishlist');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-ink-500">Please login to view your wishlist</p>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-ink-500">Loading...</p>
-      </div>
-    );
-  }
-
+  const { items, token, error, retry, loading } = useSaved();
   return (
-    <div className="mx-auto max-w-7xl px-6 py-12">
-      <h1 className="font-display text-4xl text-night-800 mb-8">My Wishlist</h1>
-
-      {wishlist.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="text-2xl text-ink-500 mb-4">Your wishlist is empty</p>
-          <p className="text-ink-400">Start adding hostels, colleges, and institutes to your wishlist!</p>
+    <section className="wrap block-pad">
+      <h1 className="mb-6">Saved hostels</h1>
+      {!token ? (
+        <Link className="btn" to="/login">
+          Log in to see saved hostels
+        </Link>
+      ) : error ? (
+        <ErrorNote message={error} retry={retry} />
+      ) : loading ? (
+        <Spinner />
+      ) : !items.length ? (
+        <div className="panel">
+          <p>You haven’t saved any hostels yet.</p>
+          <Link className="btn" to="/hostels">
+            Explore hostels
+          </Link>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {wishlist.map((hostel) => (
-            <div key={hostel._id} className="border border-gold-300 bg-cream-50 p-6 hover:shadow-lg transition-shadow">
-              {hostel.photos && hostel.photos[0] && (
+        <div className="tiles">
+          {items.map((h) => (
+            <article key={h._id} className="listing">
+              {imageUrl(h.photos?.[0]) && (
                 <img
-                  src={hostel.photos[0]}
-                  alt={hostel.name}
-                  className="w-full h-48 object-cover mb-4"
+                  src={imageUrl(h.photos?.[0])!}
+                  loading="lazy"
+                  className="h-48 w-full object-cover"
+                  alt={h.name}
                 />
               )}
-              <h3 className="font-display text-xl text-night-800 mb-2">{hostel.name}</h3>
-              {hostel.address && (
-                <p className="text-sm text-ink-500 mb-2">{hostel.address.city}, {hostel.address.state}</p>
-              )}
-              <p className="text-sm text-ink-600 mb-4 capitalize">{hostel.hostel_type || 'Hostel'}</p>
-              <a
-                href={`/hostels/${hostel._id}`}
-                className="inline-block bg-gold-500 hover:bg-gold-600 text-night-900 px-6 py-2 text-sm font-medium transition-colors"
-              >
-                View Details →
-              </a>
-            </div>
+              <div className="copy">
+                <h2>{h.name}</h2>
+                <p className="place">{hostelPlace(h)}</p>
+                <div className="line">
+                  <WishlistButton compact itemId={h._id} itemType="hostel" />
+                  {h.slug ? (
+                    <Link to={'/hostels/' + encodeURIComponent(h.slug)}>View details</Link>
+                  ) : (
+                    <span>Listing unavailable</span>
+                  )}
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

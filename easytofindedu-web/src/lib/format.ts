@@ -3,7 +3,7 @@ import type { CloudinaryImage, Hostel, Institute } from './types';
 export function imageUrl(img?: CloudinaryImage | string | null): string | null {
   if (!img) return null;
   const raw = typeof img === 'string' ? img : img.url;
-  if (!raw) return null;
+  if (typeof raw !== 'string' || !/^https:\/\//i.test(raw.trim())) return null;
   // Several college records carry a dummyimage.com placeholder rather than a real asset.
   if (raw.includes('dummyimage.com') || raw.includes('placeholder')) return null;
   return raw.trim() || null;
@@ -141,7 +141,7 @@ export function rentFrom(hostel: Hostel): number | null {
 }
 
 export function bedsAvailable(hostel: Hostel): number {
-  return (hostel.rooms ?? []).reduce((sum, r) => sum + (r.available_beds_count ?? 0), 0);
+  return (hostel.rooms ?? []).reduce((sum, r) => sum + (r?.is_available!==false&&Number(r?.available_beds_count)>0 ? Number(r.available_beds_count):0), 0);
 }
 
 export function hostelPlace(hostel: Hostel): string {
@@ -167,38 +167,9 @@ export function hostelTypeLabel(type?: string): string {
   return humanise(type);
 }
 
-import { COLLEGE_REAL_PHOTOS, IMG } from './images';
+import { COLLEGE_REAL_PHOTOS } from './images';
 import type { College } from './types';
 
-/**
- * Returns the best available photo for a college:
- *   1. Real building photo fetched from the college's own website (5 colleges)
- *   2. Real logo if it's not a dummyimage.com placeholder
- *   3. Category Unsplash fallback by collegeType
- */
-export function getCollegeImage(college: College): string {
-  // 1. Real building photo from the college's own site
-  if (COLLEGE_REAL_PHOTOS[college._id]) {
-    return COLLEGE_REAL_PHOTOS[college._id];
-  }
-
-  // 2. Real logo (skip dummyimage.com placeholders)
-  const logo = imageUrl(college.logo);
-  if (logo) return logo;
-
-  // 3. Category Unsplash fallback
-  const type = (college.collegeType ?? '').toLowerCase();
-
-  if (/nursing|medical|paramedical|health|anm/.test(type)) {
-    const digit = parseInt(college._id.slice(-1), 16) % 3;
-    return [IMG.college.nursing1, IMG.college.nursing2, IMG.college.nursing3][digit];
-  }
-
-  if (/it|business|computer|software|tech|bca|bba/.test(type)) {
-    const digit = parseInt(college._id.slice(-1), 16) % 2;
-    return [IMG.college.it1, IMG.college.it2][digit];
-  }
-
-  const digit = parseInt(college._id.slice(-1), 16) % 3;
-  return [IMG.college.general1, IMG.college.general2, IMG.college.general3][digit];
+export function getCollegeImage(college:College){
+ return college.bannerImages?.map(imageUrl).find(Boolean) || COLLEGE_REAL_PHOTOS[college._id] || imageUrl(college.logo)
 }

@@ -200,7 +200,7 @@ export default function CollegeOwnerDashboard() {
   return (
     <div
       className="min-h-screen text-white"
-      style={{ backgroundColor: '#050912' }}
+      style={{ backgroundColor: '#10253f' }}
     >
       <div className="max-w-6xl mx-auto px-6 py-12">
         <OwnerListingOffers kind="college" />

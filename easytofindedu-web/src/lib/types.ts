@@ -115,12 +115,15 @@ export interface Institute {
   category?: string;
   // Target examinations / programs the institute prepares students for.
   // Empty array is the safe default for older records.
+  categories?: string[];
+  batchSchedule?: Array<{batchName:string; courseName:string; startDate?:string; classTiming?:string; mode?:string; status?:string}>;
   subcategories?: string[];
   // Per-course category values, surfaced from the embedded course list.
   courseCategories?: string[];
   // Per-course fee structure. Optional; legacy records without per-
   // course fees still render the institute-level feeIncludesGst
   // badge under the Fee Clarity transparency line.
+  hasFeeDetails?: boolean;
   courseFees?: Array<{
     courseId?: string;
     courseName?: string;

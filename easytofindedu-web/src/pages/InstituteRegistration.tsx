@@ -1,3 +1,4 @@
+import { serviceBase } from '../lib/endpoint';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -18,7 +19,7 @@ import Step13Gallery from '../components/institute-registration/Step13Gallery';
 import Step14Verification from '../components/institute-registration/Step14Verification';
 import ReviewAndSubmit from '../components/institute-registration/ReviewAndSubmit';
 
-const TOTAL_STEPS = 14;
+import { profileSteps, offeringSteps } from '../lib/instituteSteps';
 const REVIEW_STEP = 15;
 
 // Map step numbers to backend field names
@@ -67,6 +68,9 @@ export default function InstituteRegistration() {
   const [formData, setFormData] = useState<DraftData>({});
   const [loading, setLoading] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
+  const steps = isVerified ? [...profileSteps, ...offeringSteps] : profileSteps;
+  const TOTAL_STEPS = steps.length;
+  const position = currentStep === REVIEW_STEP ? TOTAL_STEPS : steps.indexOf(currentStep) + 1;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,7 +84,7 @@ export default function InstituteRegistration() {
   const loadDraft = async () => {
     try {
       const token = getToken();
-      const res = await fetch('https://easytofindedu.onrender.com/api/v1/institute/draft', {
+      const res = await fetch(serviceBase + '/institute/draft', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -114,7 +118,9 @@ export default function InstituteRegistration() {
           setFormData(mappedData);
           const verified = draft.verificationStatus === 'verified';
           setIsVerified(verified);
-          setCurrentStep(verified ? REVIEW_STEP : draft.currentStep || 1);
+          const target = Number(new URLSearchParams(window.location.search).get('section'));
+          setCurrentStep(verified ? (offeringSteps.includes(target) ? target : REVIEW_STEP)
+            : profileSteps.find(id => id >= (draft.currentStep || 1)) ?? REVIEW_STEP);
         }
       }
     } catch (err) {
@@ -134,7 +140,7 @@ export default function InstituteRegistration() {
         [`step${step}${getStepFieldName(step)}`]: stepData
       };
 
-      const res = await fetch('https://easytofindedu.onrender.com/api/v1/institute/draft/save', {
+      const res = await fetch(serviceBase + '/institute/draft/save', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -166,7 +172,7 @@ export default function InstituteRegistration() {
   const handleNext = async (stepData: any) => {
     try {
       await saveDraft(currentStep, stepData);
-      setCurrentStep(isVerified || currentStep === TOTAL_STEPS ? REVIEW_STEP : currentStep + 1);
+      setCurrentStep(isVerified ? REVIEW_STEP : steps[position] ?? REVIEW_STEP);
       window.scrollTo(0, 0);
     } catch (err) {
       console.error('Failed to save and proceed:', err);
@@ -175,7 +181,7 @@ export default function InstituteRegistration() {
 
   const handleBack = () => {
     if (currentStep > 1) {
-      setCurrentStep(prev => prev - 1);
+      setCurrentStep(isVerified ? REVIEW_STEP : currentStep === REVIEW_STEP ? 14 : steps[position - 2]);
       window.scrollTo(0, 0);
     }
   };
@@ -212,7 +218,7 @@ export default function InstituteRegistration() {
       setError(null);
 
       const token = getToken();
-      const res = await fetch('https://easytofindedu.onrender.com/api/v1/institute/draft/submit', {
+      const res = await fetch(serviceBase + '/institute/draft/submit', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -262,26 +268,27 @@ export default function InstituteRegistration() {
     <div className="min-h-screen bg-night-900 py-12">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
+        <button type="button" className="mb-5 text-sm text-gold-400" onClick={() => navigate('/institute-dashboard')}>← Owner dashboard</button>
         <div className="mb-12 text-center">
           <h1 className="font-display text-5xl md:text-6xl text-cream-100 mb-4">{isVerified ? 'Edit Your Institute' : 'Register Your Institute'}</h1>
-          <p className="text-cream-100/60 text-lg">{isVerified ? 'Save your edits, then publish them from the review screen.' : 'Complete all steps to list your institute on our platform'}</p>
+          <p className="text-cream-100/60 text-lg">{isVerified ? 'Save your edits, then publish them from the review screen.' : 'Submit your profile for admin review. Add courses, batches and fees from your dashboard after approval.'}</p>
         </div>
 
         {/* Progress Bar */}
         <div className="mb-12">
           <div className="flex justify-between items-center mb-4">
             <span className="text-sm font-medium text-gold-400 uppercase tracking-wide">
-              {currentStep === REVIEW_STEP ? 'Review' : `Step ${currentStep} of ${TOTAL_STEPS}`}
+              {currentStep === REVIEW_STEP ? 'Review' : `Step ${position} of ${TOTAL_STEPS}`}
             </span>
             <span className="text-sm text-cream-100/70">
-              {Math.round((Math.min(currentStep, TOTAL_STEPS) / TOTAL_STEPS) * 100)}% Complete
+              {Math.round((position / TOTAL_STEPS) * 100)}% Complete
             </span>
           </div>
           <div className="w-full bg-night-800 rounded-full h-2 overflow-hidden">
             <motion.div
               className="bg-gradient-to-r from-gold-500 to-gold-400 h-2 rounded-full shadow-goldGlow"
               initial={{ width: 0 }}
-              animate={{ width: `${(Math.min(currentStep, TOTAL_STEPS) / TOTAL_STEPS) * 100}%` }}
+              animate={{ width: `${(position / TOTAL_STEPS) * 100}%` }}
               transition={{ duration: 0.5 }}
             />
           </div>
@@ -289,19 +296,19 @@ export default function InstituteRegistration() {
 
         {/* Step Navigation Pills */}
         <div className="mb-10 flex flex-wrap gap-3 justify-center">
-          {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((step) => (
+          {steps.map((step, index) => (
             <button
               key={step}
               onClick={() => setCurrentStep(step)}
               className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
                 currentStep === step
                   ? 'bg-gold-500 text-night-900 shadow-goldGlow'
-                  : step < currentStep
+                  : index + 1 < position
                   ? 'bg-night-700 text-gold-400 border border-gold-500/30 hover:border-gold-500/50'
                   : 'bg-night-800 text-cream-100/60 border border-night-700 hover:bg-night-750 hover:text-cream-100'
               }`}
             >
-              Step {step}
+              {isVerified ? getStepFieldName(step).replace(/([a-z])([A-Z])/g, '$1 $2') : 'Step ' + (index + 1)}
             </button>
           ))}
         </div>

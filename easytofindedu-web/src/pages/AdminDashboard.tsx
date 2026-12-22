@@ -1,4 +1,9 @@
 import { InstituteOfferLeads } from './admin/InstituteOfferLeads';
+import HomeBanners from './admin/HomeBanners'
+import { PanelsTopLeft as BannerIcon } from 'lucide-react'
+import StudentEnquiries from './admin/StudentEnquiries'
+import { Inbox as EnquiryIcon } from 'lucide-react'
+import { serviceBase } from '../lib/endpoint';
 import { CourseDescriptionQueue } from './admin/CourseDescriptionQueue';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -45,14 +50,15 @@ import {
  * Constants — single source of truth for backend endpoints
  * ============================================================ */
 
-const API_BASE = 'https://easytofindedu.onrender.com/api/v1';
+const API_BASE = serviceBase;
 // Institute applications are mounted at /api/admin/* (no v1)
-const APP_API_BASE = 'https://easytofindedu.onrender.com/api/admin';
+const APP_API_BASE = serviceBase.replace(/\/v1$/, '/admin');
 
 const ADMIN_TOKEN_KEY = 'admin_token';
 const ADMIN_PROFILE_KEY = 'admin_profile';
 
-const TOTAL_STEPS = 14;
+import { profileProgress, profileSteps } from '../lib/instituteSteps';
+const TOTAL_STEPS = profileSteps.length;
 
 const STEP_LABELS = [
   'Institute Info',
@@ -551,6 +557,8 @@ export function AdminDashboard() {
       {view === 'hostel-owners' && <HostelOwnersView onError={requireLogin} />}
       {view === 'institute-owners' && <InstituteOwnersView onError={requireLogin} />}
       {view === 'institute-offer-leads' && <InstituteOfferLeads request={contentRequest} />}
+      {view === 'banners' && <HomeBanners request={contentRequest} />}
+      {view === 'enquiries' && <StudentEnquiries request={contentRequest} />}
       {view === 'students' && <StudentsView onError={requireLogin} />}
       {view === 'analytics' && <AnalyticsView onError={requireLogin} />}
       {view === 'blogs' && <ContentAdminView key="blogs" kind="blogs" request={contentRequest} />}
@@ -573,6 +581,8 @@ type ViewKey =
   | 'hostel-owners'
   | 'institute-owners'
   | 'institute-offer-leads'
+  | 'banners'
+  | 'enquiries'
   | 'students'
   | 'analytics'
   | 'blogs'
@@ -706,6 +716,8 @@ function Shell({
 }) {
   const navItems: Array<{ key: ViewKey; label: string; icon: any }> = [
     { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { key: 'banners', label: 'Homepage banners', icon: BannerIcon },
+    { key: 'enquiries', label: 'Student enquiries', icon: EnquiryIcon },
     { key: 'institute-applications', label: 'Institute Apps', icon: Building2 },
     { key: 'college-applications', label: 'College Apps', icon: Building2 },
     { key: 'hostel-approvals', label: 'Hostel Approvals', icon: ShieldOff },
@@ -815,6 +827,8 @@ function getViewLabel(view: ViewKey): string {
       'hostel-owners': 'Hostel Owners',
       'institute-owners': 'Institute Owners',
       'institute-offer-leads': 'Institute Offer Leads',
+      'banners': 'Homepage banners',
+      'enquiries': 'Student enquiries',
       'students': 'Registered Students',
       'analytics': 'Analytics',
       'blogs': 'Blogs',
@@ -1238,7 +1252,7 @@ function InstituteApplicationsView({
                   <p className="text-xs text-cream-100/40 mt-2">
                     Submitted {a.submittedAt ? new Date(a.submittedAt).toLocaleDateString('en-IN') : '—'}
                     {' · '}
-                    Step {a.currentStep}/{TOTAL_STEPS} · {a.completionPercentage}%
+                    Step {a.verificationStatus === 'verified' ? TOTAL_STEPS : profileProgress(a.currentStep)}/{TOTAL_STEPS} · {a.completionPercentage}%
                   </p>
                 </div>
                 <div className="flex flex-row sm:flex-col items-start sm:items-end gap-2 flex-shrink-0">
@@ -1438,7 +1452,7 @@ function InstituteReviewView({
         <div className="xl:col-span-2 space-y-3 min-w-0">
           {/* Always-visible summary cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <SummaryStat label="Step" value={`${app.currentStep}/${TOTAL_STEPS}`} />
+            <SummaryStat label="Step" value={`${app.verificationStatus === 'verified' ? TOTAL_STEPS : profileProgress(app.currentStep)}/${TOTAL_STEPS}`} />
             <SummaryStat label="Completion" value={`${app.completionPercentage ?? 0}%`} />
             <SummaryStat label="Status" value={status} />
             <SummaryStat label="Submitted" value={app.submittedAt ? new Date(app.submittedAt).toLocaleDateString('en-IN') : '—'} />
@@ -1556,7 +1570,7 @@ function InstituteReviewView({
               className="w-full border border-night-700 bg-night-900/40 px-5 py-4 text-sm text-cream-100/70 hover:text-gold-400 hover:border-gold-500/40 transition-colors flex items-center justify-center gap-2"
             >
               <ChevronRight size={14} />
-              Show remaining 10 steps
+              Show more details
             </button>
           )}
 
@@ -1565,7 +1579,7 @@ function InstituteReviewView({
               <ApplicationStepSection step={2} label={STEP_LABELS[1]}>
                 <DataGrid
                   items={[
-                    ['Primary category', app.step2Category?.primaryCategory],
+                    ['Categories', app.step2Category?.primaryCategories?.join(', ') || app.step2Category?.primaryCategory],
                     ['Subcategories', (() => {
                       // Accept the new array shape and the legacy single-
                       // string shape so older applications remain readable.
@@ -1580,7 +1594,7 @@ function InstituteReviewView({
                 />
               </ApplicationStepSection>
 
-              <ApplicationStepSection step={4} label={STEP_LABELS[3]}>
+              {(app.verificationStatus === 'verified' || !!app.step4Courses?.courses?.length || !!app.step5Batches?.batches?.length) && (<ApplicationStepSection step={4} label={STEP_LABELS[3]}>
                 {Array.isArray(app.step4Courses?.courses) && app.step4Courses.courses.length > 0 ? (
                   <div className="space-y-3">
                     {app.step4Courses.courses.map((c: any, i: number) => {
@@ -1629,9 +1643,9 @@ function InstituteReviewView({
                     })}
                   </div>
                 ) : <p className="text-sm text-cream-100/40">No courses listed.</p>}
-              </ApplicationStepSection>
+              </ApplicationStepSection>)}
 
-              <ApplicationStepSection step={5} label={STEP_LABELS[4]}>
+              {(app.verificationStatus === 'verified' || !!app.step4Courses?.courses?.length || !!app.step5Batches?.batches?.length) && (<ApplicationStepSection step={5} label={STEP_LABELS[4]}>
                 {Array.isArray(app.step5Batches?.batches) && app.step5Batches.batches.length > 0 ? (
                   <div className="space-y-2 text-sm">
                     {app.step5Batches.batches.map((b: any, i: number) => (
@@ -1639,7 +1653,7 @@ function InstituteReviewView({
                     ))}
                   </div>
                 ) : <p className="text-sm text-cream-100/40">No batches listed.</p>}
-              </ApplicationStepSection>
+              </ApplicationStepSection>)}
 
               <ApplicationStepSection step={6} label={STEP_LABELS[5]}>
                 <LearningExperienceView step6={app.step6LearningExperience} />
@@ -1672,7 +1686,7 @@ function InstituteReviewView({
                 />
               </ApplicationStepSection>
 
-              <ApplicationStepSection step={9} label={STEP_LABELS[8]}>
+              {(app.verificationStatus === 'verified' || !!app.step4Courses?.courses?.length || !!app.step5Batches?.batches?.length) && (<ApplicationStepSection step={9} label={STEP_LABELS[8]}>
                 <DataGrid
                   items={[
                     // Per-course fees + GST are shown in Step 4 (Courses).
@@ -1684,9 +1698,9 @@ function InstituteReviewView({
                     ['Cancellation policy', app.step9Fees?.cancellationPolicy ? 'Set' : '—'],
                   ]}
                 />
-              </ApplicationStepSection>
+              </ApplicationStepSection>)}
 
-              <ApplicationStepSection step={10} label={STEP_LABELS[9]}>
+              {(app.verificationStatus === 'verified' || !!app.step4Courses?.courses?.length || !!app.step5Batches?.batches?.length) && (<ApplicationStepSection step={10} label={STEP_LABELS[9]}>
                 <DataGrid
                   items={[
                     ['Admission type', app.step10Admission?.admissionType],
@@ -1695,7 +1709,7 @@ function InstituteReviewView({
                     ['Contact', app.step10Admission?.admissionContactPerson],
                   ]}
                 />
-              </ApplicationStepSection>
+              </ApplicationStepSection>)}
 
               <ApplicationStepSection step={11} label={STEP_LABELS[10]}>
                 <DataGrid
@@ -1770,7 +1784,7 @@ function InstituteReviewView({
           <div className="border border-night-700 bg-night-900 p-5 min-w-0">
             <p className="overline text-gold-400 mb-3">Progress</p>
             <p className="font-display text-d4 text-cream-100">{app.completionPercentage ?? 0}%</p>
-            <p className="text-xs text-cream-100/40 mt-1">Step {app.currentStep} of {TOTAL_STEPS}</p>
+            <p className="text-xs text-cream-100/40 mt-1">Step {app.verificationStatus === 'verified' ? TOTAL_STEPS : profileProgress(app.currentStep)} of {TOTAL_STEPS}</p>
             <div className="h-px bg-night-700 mt-4 relative">
               <div className="absolute inset-y-0 left-0 bg-gold-500" style={{ width: `${app.completionPercentage ?? 0}%` }} />
             </div>
@@ -1891,7 +1905,7 @@ function ApplicationStepSection({
         className="w-full flex items-center justify-between px-4 sm:px-5 py-4 text-left gap-3"
       >
         <div className="min-w-0 flex-1">
-          <p className="overline text-gold-400">Step {String(step).padStart(2, '0')}</p>
+          <p className="overline text-gold-400">{profileSteps.includes(step) ? 'Step ' + profileProgress(step) : 'After approval'}</p>
           <p className="font-display text-base text-cream-100 mt-1 truncate">{label}</p>
         </div>
         <ChevronRight size={14} className={`text-cream-100/40 flex-shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />

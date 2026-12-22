@@ -1,4 +1,5 @@
-const API = import.meta.env.VITE_API_BASE_URL ?? 'https://easytofindedu.onrender.com/api/v1';
+import { guidanceBase } from '../lib/endpoint';
+const API = guidanceBase;
 
 function getToken(): string | null {
   return localStorage.getItem('etf_token');
@@ -22,6 +23,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error(body?.message || `Request failed (${res.status})`);
   }
   const body = await res.json();
+  if(body?.data == null || typeof body.data !== 'object') throw new Error('Unexpected response from guidance service.');
   return body.data as T;
 }
 

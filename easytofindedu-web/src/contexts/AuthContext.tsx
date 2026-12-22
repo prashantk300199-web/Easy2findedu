@@ -1,6 +1,7 @@
+import { serviceBase } from '../lib/endpoint';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://easytofindedu.onrender.com/api/v1';
+const BASE = serviceBase;
 
 export type UserRole = 'student' | 'owner' | 'institute_owner' | 'college_owner';
 
@@ -141,7 +142,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await post(ROLE_CONFIG[role].login, { email, password });
       // Try to get token from response body first, then from cookie
       const token = res.data?.token ?? res.token ?? extractToken(COOKIE_NAMES[role]);
-      setUser({ ...res.data.user, role }, token);
+      const account=res.data?.student??res.data?.owner??res.data?.user;
+      if(!account?._id || !token) throw new Error('Incomplete sign-in response. Please try again.');
+      setUser({ _id:account._id, name:account.name, email:account.email, phone:account.phone,role }, token);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Login failed');
       throw e;
@@ -172,7 +175,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await post(ROLE_CONFIG[role].verifyOtp, { email, otp });
       const token = res.data?.token ?? res.token ?? extractToken(COOKIE_NAMES[role]);
-      setUser({ ...res.data.user, role }, token);
+      const account=res.data?.student??res.data?.owner??res.data?.user;
+      if(!account?._id || !token) throw new Error('Incomplete sign-in response. Please try again.');
+      setUser({ _id:account._id, name:account.name, email:account.email, phone:account.phone,role }, token);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'OTP verification failed');
       throw e;

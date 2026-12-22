@@ -13,7 +13,7 @@ interface Step7Props {
 export default function Step7FeesScholarships({ data, onNext, onBack, onSaveDraft, loading }: Step7Props) {
   // Per-course fee structure (registration / admission / course /
   // monthly / quarterly / material / kit / exam / certification /
-  // other / total / GST) now lives on each course in Step 4. This
+  // other / total / GST) now lives on each course under Courses. This
   // step only carries institute-level policy fields that apply across
   // all courses — scholarships, EMI, refund, and cancellation.
   // We still read legacy `feeIncludesGst` at the institute level for
@@ -57,7 +57,7 @@ export default function Step7FeesScholarships({ data, onNext, onBack, onSaveDraf
         {/* Note: per-course fees (registration, admission, course,
             monthly, quarterly, material, kit, exam, certification,
             other, total) plus the GST inclusion flag now live on each
-            course in Step 4. The fields below apply across all
+            course under Courses. The fields below apply across all
             courses at the institute. */}
         <div className="p-5 rounded-lg border border-gold-500/30 bg-night-900/60 flex items-start gap-3">
           <Info size={18} className="text-gold-400 mt-0.5" />
@@ -66,7 +66,7 @@ export default function Step7FeesScholarships({ data, onNext, onBack, onSaveDraf
               Per-course fees and GST are set on each course.
             </p>
             <p className="text-xs text-cream-100/50 mt-1">
-              Open Step 4 (Courses / Programs) and edit a course to set
+              Open Manage courses and edit a course to set
               its fee structure and whether the listed amount includes
               GST. The fields below are institute-wide policies.
             </p>

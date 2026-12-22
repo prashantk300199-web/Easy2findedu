@@ -55,9 +55,8 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={`login-${name}`} className="block text-[11px] uppercase tracking-overline text-gold-600">{label}</label>
-      <input
-        id={`login-${name}`}
+      <label htmlFor={name} className="block text-[11px] uppercase tracking-overline text-gold-600">{label}</label>
+      <input id={name}
         type={type}
         name={name}
         value={value}
@@ -65,7 +64,7 @@ function Field({
         placeholder={placeholder}
         required={required}
         autoComplete={type === 'password' ? 'current-password' : 'on'}
-        className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-base text-night-800 placeholder:text-ink-300 focus:border-gold-500 focus:outline-none transition-colors duration-300"
+        className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-[15px] text-night-800 placeholder:text-ink-300 focus:border-gold-500 focus:outline-none transition-colors duration-300"
       />
     </div>
   );
@@ -137,7 +136,10 @@ export function LoginPage() {
   // owner Profile page at /profile.
   const afterAuth = () => {
     const returnTo = searchParams.get('returnTo') || '';
-    navigate(role === 'student' && (returnTo === '/cashback' || /^\/institutes\/[a-f0-9]{24}$/i.test(returnTo)) ? returnTo : '/');
+    if (role === 'student' && (returnTo === '/cashback' || /^\/institutes\/[a-f0-9]{24}$/i.test(returnTo))) {navigate(returnTo);return}
+    const institute = searchParams.get('institute');
+    if (role==='student' && institute && /^[a-f0-9]{24}$/i.test(institute)) {navigate('/institutes/'+institute+'#fees',{replace:true});return}
+    navigate(searchParams.get('resume')==='guidance' && role==='student'?'/career-guidance':'/');
   };
 
   async function handleSubmit(e: React.FormEvent) {
@@ -268,21 +270,14 @@ export function LoginPage() {
               EasyToFind<span className="text-gold-500">Edu</span>
             </span>
           </Link>
-          <blockquote className="max-w-sm">
-            <p className="font-display text-[28px] italic leading-snug text-cream-100">
-              "The right institution changes everything that comes after."
-            </p>
-            <footer className="mt-6 text-[11px] uppercase tracking-overline text-gold-400">
-              — Verified by 1,000+ students
-            </footer>
-          </blockquote>
+          <p className="max-w-sm text-3xl font-display text-white">Your saved hostels, career plans and applications in one place.</p>
         </div>
       </div>
 
       {/* Right — form panel */}
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-16 lg:px-20">
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 lg:px-20">
         {/* Mobile logo */}
-        <Link to="/" className="mb-6 sm:mb-10 lg:hidden">
+        <Link to="/" className="mb-10 lg:hidden">
           <span className="font-display text-[22px] text-night-800">
             EasyToFind<span className="text-gold-500">Edu</span>
           </span>
@@ -348,7 +343,7 @@ export function LoginPage() {
                     ? `Enter the 6-digit code sent to ${pendingEmail}`
                     : mode === 'login'
                       ? tab === 'student' ? 'Sign in to your student account' : `Sign in as ${partnerLabel}`
-                      : tab === 'student' ? 'Join thousands of students finding their path' : `Register as ${partnerLabel}`}
+                      : tab === 'student' ? 'Create your student profile' : `Register as ${partnerLabel}`}
                 </p>
               </div>
 
@@ -382,9 +377,9 @@ export function LoginPage() {
                         {tab === 'student' && (
                           <>
                             <div className="space-y-1.5">
-                              <label className="block text-[11px] uppercase tracking-overline text-gold-600">Gender</label>
-                              <select value={form.gender} onChange={(e) => set('gender')(e.target.value)}
-                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-base text-night-800 focus:border-gold-500 focus:outline-none">
+                              <label htmlFor="field-LoginPage2" className="block text-[11px] uppercase tracking-overline text-gold-600">Gender</label>
+                              <select id="field-LoginPage2" value={form.gender} onChange={(e) => set('gender')(e.target.value)}
+                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-[15px] text-night-800 focus:border-gold-500 focus:outline-none">
                                 <option value="">Select gender</option>
                                 <option value="male">Male</option>
                                 <option value="female">Female</option>
@@ -392,9 +387,9 @@ export function LoginPage() {
                               </select>
                             </div>
                             <div className="space-y-1.5">
-                              <label className="block text-[11px] uppercase tracking-overline text-gold-600">Last qualification</label>
-                              <select value={form.lastQualification} onChange={(e) => set('lastQualification')(e.target.value)}
-                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-base text-night-800 focus:border-gold-500 focus:outline-none">
+                              <label htmlFor="field-LoginPage3" className="block text-[11px] uppercase tracking-overline text-gold-600">Last qualification</label>
+                              <select id="field-LoginPage3" value={form.lastQualification} onChange={(e) => set('lastQualification')(e.target.value)}
+                                className="w-full border-0 border-b border-cream-300 bg-transparent py-3 text-[15px] text-night-800 focus:border-gold-500 focus:outline-none">
                                 <option value="">Select qualification</option>
                                 <option value="10th">Class 10th</option>
                                 <option value="12th">Class 12th</option>
@@ -477,7 +472,7 @@ export function LoginPage() {
           style={{ touchAction: 'none' }}
         >
           <div
-            className="bg-cream-50 border border-cream-300 max-h-[90dvh] overflow-y-auto max-w-md w-full mx-4 p-4 sm:p-8 relative z-[10000]"
+            className="bg-cream-50 border border-cream-300 max-w-md w-full mx-4 p-8 relative z-[10000]"
             style={{ touchAction: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >

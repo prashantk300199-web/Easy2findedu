@@ -1,3 +1,4 @@
+import { serviceBase } from '../../lib/endpoint';
 import { useState, useEffect, useRef } from 'react';
 import { Shield, Upload, X, AlertTriangle } from 'lucide-react';
 
@@ -139,7 +140,7 @@ export default function Step11Verification({ data, onNext, onBack, onSaveDraft, 
 
       formDataUpload.append('fieldName', fieldName);
 
-      const response = await fetch('https://easytofindedu.onrender.com/api/v1/institute/draft/upload', {
+      const response = await fetch(serviceBase + '/institute/draft/upload', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`

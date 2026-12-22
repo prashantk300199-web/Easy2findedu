@@ -1,3 +1,4 @@
+import { serviceBase } from '../lib/endpoint';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { motion } from 'framer-motion';
@@ -41,7 +42,7 @@ export function ReferralWallet() {
       }
 
       // Load wallet data
-      const walletRes = await fetch('https://easytofindedu.onrender.com/api/v1/wallet/wallet', {
+      const walletRes = await fetch(serviceBase + '/wallet/wallet', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -60,7 +61,7 @@ export function ReferralWallet() {
       }
 
       // Load referral stats
-      const statsRes = await fetch('https://easytofindedu.onrender.com/api/v1/student/auth/referral-stats', {
+      const statsRes = await fetch(serviceBase + '/student/auth/referral-stats', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'

@@ -204,7 +204,7 @@ function ScholarshipCard({ s }: { s: Scholarship }) {
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
-            Source verified
+            {s.source?.lastVerifiedAt?"Source checked":"Check with provider"}
           </span>
           <span className="text-[10px] text-cream-100/30">
             {formatLastVerified(s.source?.lastVerifiedAt)}
@@ -280,6 +280,7 @@ export default function ScholarshipFinderPage() {
   const [facets, setFacets] = useState<ScholarshipFacets | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [loadingRails, setLoadingRails] = useState(true);
+  const [attempt,retry]=useState(0)
   const [listError, setListError] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
@@ -301,10 +302,10 @@ export default function ScholarshipFinderPage() {
       setLoadingRails(true);
       try {
         const [feat, cs, rec, fac] = await Promise.all([
-          getFeaturedScholarships(6).catch(() => ({ items: [] })),
-          getClosingSoonScholarships(8).catch(() => ({ items: [] })),
-          getRecommendedScholarships(8).catch(() => ({ items: [], profileComplete: false })),
-          getScholarshipFacets().catch(() => null),
+          getFeaturedScholarships(6).catch(err=>{console.warn('Scholarship section unavailable',err);return {items:[]}}),
+          getClosingSoonScholarships(8).catch(err=>{console.warn('Scholarship section unavailable',err);return {items:[]}}),
+          user?.role==="student"?getRecommendedScholarships(8).catch(err=>{console.warn('Personalised scholarships unavailable',err);return {items:[],profileComplete:false}}):Promise.resolve({items:[],profileComplete:false}),
+          getScholarshipFacets().catch(err=>{console.warn('Scholarship filters unavailable',err);return null}),
         ]);
         if (cancelled) return;
         setFeatured(feat.items || []);
@@ -349,7 +350,7 @@ export default function ScholarshipFinderPage() {
     }
     fetchList();
     return () => { cancelled = true; };
-  }, [query, sortBy, educationLevel, eligibleCategory, gender, state, scholarshipType, category, page]);
+  }, [attempt,query, sortBy, educationLevel, eligibleCategory, gender, state, scholarshipType, category, page]);
 
   // Debounce search
   useEffect(() => {
@@ -389,7 +390,7 @@ export default function ScholarshipFinderPage() {
             Discover scholarships and financial aid opportunities that match your education, eligibility and goals.
           </p>
           <p className="text-cream-100/30 text-xs mt-3 max-w-2xl">
-            Every scholarship listed below is sourced from a verified official provider. We do not invent deadlines, amounts, or eligibility — if a value is unverified, we show it as such.
+            Check eligibility and dates with the provider before applying.
           </p>
         </div>
       </div>
@@ -611,7 +612,7 @@ export default function ScholarshipFinderPage() {
             <div className="text-center py-16 border border-cream-100/5 rounded-2xl bg-night-800/40">
               <p className="text-cream-100/70 text-sm mb-3">Unable to load scholarships right now.</p>
               <button
-                onClick={() => updateParams({})}
+                onClick={() => retry(n=>n+1)}
                 className="px-5 py-2.5 rounded-lg border border-gold-500/40 text-gold-400 text-sm hover:bg-gold-500/10 transition-colors"
               >
                 Retry

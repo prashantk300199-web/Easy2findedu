@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import { fetchBlogs } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
 import { imageUrl } from '../lib/format';
@@ -20,24 +21,15 @@ export function JournalPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Student Guides"
-        titleLines={[<>Notes on</>, <><span className="gilded italic">choosing well.</span></>]}
-        intro="Guidance on exams, admissions and the decisions that surround them."
-        image={IMG.journalHero}
-        stats={[
-          { value: data?.length || '—', label: 'Guides' },
-          { value: 'Free', label: 'To read' },
-        ]}
-      />
-      <Section className="py-16 md:py-20">
+      <div className="wrap heading"><h1>Student guides</h1></div>
+      <Section className="py-6">
       {loading && <Spinner label="Loading journal" />}
       {error && <div className="mt-12"><ErrorNote message={error} /></div>}
 
       {data && (data.length === 0 ? (
         <EmptyNote title="No articles yet." />
       ) : (
-        <div className="mt-14 grid gap-x-8 gap-y-16 border-t border-night-800 pt-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-16 border-t border-night-800 pt-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((post, i) => (
             <Reveal key={post._id} delay={(i % 3) * 80}>
               <article className="group">
@@ -46,7 +38,7 @@ export function JournalPage() {
                   {post.category && <span className="text-gold-700">{post.category}</span>}
                   {formatDate(post.publishedAt) && <span>{formatDate(post.publishedAt)}</span>}
                 </div>
-                <h2 className="mt-3 font-display text-xl leading-snug text-ink">{post.title}</h2>
+                <h2 className="mt-3 font-display text-xl leading-snug text-ink"><Link to={"/journal/"+post.slug}>{post.title}</Link></h2>
                 {post.excerpt && (
                   <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-500">{post.excerpt}</p>
                 )}

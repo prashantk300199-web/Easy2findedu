@@ -1,3 +1,4 @@
+import { serviceBase } from '../lib/endpoint';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
@@ -32,7 +33,7 @@ export function WardenUnlock({ hostelId, warden }: WardenUnlockProps) {
     setSubmitting(true);
     try {
       const token = getToken();
-      await fetch(`https://easytofindedu.onrender.com/api/v1/hostels/${hostelId}/warden-inquiry`, {
+      await fetch(`${serviceBase}/hostels/${hostelId}/warden-inquiry`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

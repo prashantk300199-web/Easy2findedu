@@ -1,5 +1,8 @@
 import { ListingOffers } from '../components/ListingOffers';
-import { useState } from 'react';
+import {Gallery} from '../components/Gallery'
+import {get} from '../lib/api'
+import { serviceBase } from '../lib/endpoint';
+import { useEffect,useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchHostel, fetchHostels } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
@@ -109,10 +112,11 @@ const TABS = [
   { id: 'social', label: 'Social' },
 ];
 function TabNav() {
+  const [tabs,setTabs]=useState<typeof TABS>([]); useEffect(()=>{setTabs([...TABS,{id:"reviews",label:"Reviews"}].filter(t=>document.getElementById(t.id)))},[]);
   return (
     <nav className="sticky top-[76px] z-20 -mx-6 overflow-x-auto bg-cream/90 backdrop-blur-xl md:-mx-12">
       <div className="flex min-w-max gap-0 border-b border-cream-300 px-6 md:px-12">
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <a key={tab.id} href={`#${tab.id}`}
             className="shrink-0 border-b-2 border-transparent px-5 py-4 text-[11px] uppercase tracking-wide2 text-ink-500 transition-colors duration-300 hover:border-gold-500 hover:text-night-800">
             {tab.label}
@@ -153,14 +157,14 @@ function RoomsSection({ hostel }: { hostel: Hostel }) {
                 )}
               </div>
               <p className="mt-2 font-display text-2xl text-gold-700">
-                {room.monthly_rent ? inr.format(room.monthly_rent) : 'On request'}
+                {room.monthly_rent && room.monthly_rent>0 ? inr.format(room.monthly_rent) : 'On request'}
                 <span className="font-sans text-xs text-ink-400"> /month per bed</span>
               </p>
               <div className="mt-5 space-y-2 border-t border-cream-300 pt-4 text-xs text-ink-500">
                 {room.total_beds ? <p>Capacity: {room.total_beds} beds</p> : null}
-                {(room.available_beds_count ?? 0) > 0
+                {room.is_available!==false && hostel.is_open!==false && (room.available_beds_count ?? 0) > 0
                   ? <p className="text-gold-700">{room.available_beds_count} bed{(room.available_beds_count ?? 0) > 1 ? 's' : ''} available</p>
-                  : <p className="text-wine">No beds available</p>
+                  : <p className="text-wine">Confirm availability with the hostel</p>
                 }
               </div>
             </div>
@@ -402,7 +406,7 @@ function ComplianceSection({ hostel }: { hostel: Hostel }) {
             </span>
             <div>
               <p className={`text-[10px] uppercase tracking-wide2 ${verified ? 'text-gold-700' : 'text-ink-400'}`}>
-                {verified ? 'Verified' : 'Pending'}
+                {verified ? 'Reported by provider' : 'Not confirmed'}
               </p>
               <p className="mt-0.5 text-sm text-night-800">{LEGAL_LABELS[key]}</p>
             </div>
@@ -540,9 +544,9 @@ function ContactSection({ hostel }: { hostel: Hostel }) {
           </div>
         )}
         <div>
-          <p className="overline">Location Privacy</p>
+          <p className="overline">Directions</p>
           <p className="mt-3 text-sm text-ink-500 leading-relaxed">
-            Exact coordinates are withheld for resident safety. Full address is shared after direct enquiry to the warden.
+            Confirm the exact address with the warden before visiting. {hostelPlace(hostel)&&<a className="underline" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(hostelPlace(hostel))}>View area on map</a>}
           </p>
         </div>
       </div>
@@ -575,9 +579,16 @@ export function HostelDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data, loading, error } = useAsync((signal) => fetchHostel(slug!, signal), [slug]);
   const similar = useAsync((signal) => fetchHostels(20, signal), []);
-  const [showAllPhotos, setShowAllPhotos] = useState(false);
+
   const { getToken, user } = useAuth();
-  const [reviews, setReviews] = useState<any[]>([]);
+  const reviewState=useAsync(async signal=>{
+ if(!data?._id)return []
+ const res=await get<{reviews:{_id:string;reviewer_name:string;ratings:{overall:number};comment:string;createdAt:string}[]}>('/reviews/hostels/'+data._id+'/reviews?limit=100',signal)
+ if(!Array.isArray(res?.reviews))throw new Error('Invalid review data.')
+ return res.reviews.filter(x=>x?.ratings?.overall>0&&x.ratings.overall<=5).map(x=>({_id:x._id,user:{name:x.reviewer_name},rating:x.ratings.overall,comment:x.comment,createdAt:x.createdAt}))
+},[data?._id])
+const reviews=reviewState.data??[]
+const rating=reviews.length?reviews.reduce((sum,x)=>sum+x.rating,0)/reviews.length:0
 
   if (loading) return <Section className="py-32"><Spinner label="Loading hostel" /></Section>;
   if (error) return <Section className="py-24"><ErrorNote message={error} /></Section>;
@@ -586,7 +597,7 @@ export function HostelDetailPage() {
   const hostel = data;
   const photos = (hostel.photos ?? []).map(imageUrl).filter((u): u is string => Boolean(u));
   const rent = rentFrom(hostel);
-  const available = bedsAvailable(hostel);
+  const available = hostel.is_open===false?0:bedsAvailable(hostel);
 
   const nearbyHostels = (similar.data?.items ?? [])
     .filter(h => h.slug !== hostel.slug && h.address?.area === hostel.address?.area)
@@ -605,12 +616,10 @@ export function HostelDetailPage() {
         </nav>
 
         {/* Header */}
-        <header className="mt-8 border-t border-night-800 pt-8">
+        <header className="property-heading"><div className="property-info">
           <div className="flex flex-wrap items-center gap-3">
             <Tag>{hostelTypeLabel(hostel.hostel_type)}</Tag>
-            <span className="text-[10px] uppercase tracking-wide2 text-gold-700 border border-gold-500/40 px-3 py-1.5">
-              ✓ Verified Residency
-            </span>
+            {(hostel as Hostel & {status?:string}).status==="approved"&&<Tag>Approved listing</Tag>}
             <WishlistButton itemId={hostel._id} itemType="hostel" />
             {(hostel as any).offer && (
               <span className="bg-red-500 text-white text-[10px] uppercase tracking-wide px-3 py-1.5 font-bold">
@@ -624,7 +633,7 @@ export function HostelDetailPage() {
 
           {/* Review stars near hostel name */}
           <div className="mt-3">
-            <CompactReviewDisplay rating={(hostel as any).averageRating ?? 4.2} reviewCount={(hostel as any).totalReviews ?? 0} />
+            {reviews.length>0&&<CompactReviewDisplay rating={rating} reviewCount={reviews.length}/>}
           </div>
 
           {/* Quick stats */}
@@ -632,7 +641,7 @@ export function HostelDetailPage() {
             {rent && (
               <div>
                 <dd className="font-display text-3xl text-gold-700">{inr.format(rent)}</dd>
-                <dt className="overline mt-2">Starting / month</dt>
+                <dt className="overline mt-2">Listed from / month</dt>
               </div>
             )}
             {hostel.total_hostel_beds ? (
@@ -656,40 +665,11 @@ export function HostelDetailPage() {
               </div>
             ) : null}
           </dl>
-        </header>
-        <ListingOffers key={hostel._id} kind="hostel" listingId={hostel._id} />
+        </div><ScheduleVisit propertyId={hostel._id} propertyType="hostel" propertyName={hostel.name} /></header>
 
-        {/* Photo gallery */}
-        {photos.length > 0 && (
-          <div className="mt-12">
-            <div className="grid gap-3 md:grid-cols-3">
-              <div className="md:col-span-2">
-                <Figure src={photos[0]} alt={hostel.name} name={hostel.name} ratio="aspect-[16/11]" />
-              </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
-                {photos.slice(1, 3).map((src, i) => (
-                  <Figure key={src} src={src} alt={`${hostel.name} photo ${i + 2}`} name={hostel.name} ratio="aspect-[4/3]" />
-                ))}
-              </div>
-            </div>
-            {photos.length > 3 && (
-              <div>
-                {!showAllPhotos ? (
-                  <button onClick={() => setShowAllPhotos(true)}
-                    className="mt-4 text-[11px] uppercase tracking-wide2 text-gold-700 hover:text-night-800 transition-colors duration-300">
-                    View all {photos.length} photos ↓
-                  </button>
-                ) : (
-                  <div className="mt-3 grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-                    {photos.slice(3).map((src, i) => (
-                      <Figure key={src} src={src} alt={`${hostel.name} photo ${i + 4}`} name={hostel.name} ratio="aspect-[4/3]" />
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+        <Gallery photos={photos} name={hostel.name}/>
+
+        <ListingOffers key={hostel._id} kind="hostel" listingId={hostel._id} />
       </Section>
 
       {/* Tab bar */}
@@ -713,20 +693,6 @@ export function HostelDetailPage() {
               </Reveal>
             )}
 
-            {/* Mobile Schedule Visit - visible only on mobile */}
-            <div className="lg:hidden border-t border-cream-300 pt-8 pb-8">
-              <div className="bg-night-900 p-6 text-cream-100">
-                {rent && (
-                  <div className="mb-6 pb-6 border-b border-gold-500/20">
-                    <p className="overline-light">Starting from</p>
-                    <p className="mt-2 font-display text-3xl text-gold-400">{inr.format(rent)}</p>
-                    <p className="mt-1 text-sm text-cream-100/50">per month per bed</p>
-                  </div>
-                )}
-                <ScheduleVisit propertyId={hostel._id} propertyType="hostel" propertyName={hostel.name} />
-              </div>
-            </div>
-
             <RoomsSection hostel={hostel} />
             <AmenitiesSection hostel={hostel} />
             <FoodSection hostel={hostel} />
@@ -744,17 +710,16 @@ export function HostelDetailPage() {
 
             {/* Reviews */}
             <div id="reviews" className="scroll-mt-28 border-t border-cream-300 pt-12 pb-12">
-              <ReviewSystem
+              {reviewState.loading?<Spinner label="Loading reviews"/>:reviewState.error?<ErrorNote message={reviewState.error} retry={reviewState.retry}/>:<ReviewSystem
                 hostelId={hostel._id}
                 reviews={reviews}
-                averageRating={(hostel as any).averageRating ?? 4.2}
-                totalReviews={(hostel as any).totalReviews ?? 0}
+                averageRating={rating} totalReviews={reviews.length}
                 onReviewSubmit={async (rating, comment) => {
                   const token = getToken();
-                  const userName = user?.name || 'Anonymous';
-                  const userEmail = user?.email || 'anonymous@example.com';
+                  if(!user?.email)throw new Error('Login required');const userName=user.name;
+                  const userEmail = user.email;
 
-                  const res = await fetch(`https://easytofindedu.onrender.com/api/v1/reviews/hostels/${hostel._id}/reviews`, {
+                  const res = await fetch(`${serviceBase}/reviews/hostels/${hostel._id}/reviews`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
                     credentials: 'include',
@@ -772,10 +737,8 @@ export function HostelDetailPage() {
                     }),
                   });
                   if (!res.ok) throw new Error('Failed');
-                  const data = await res.json();
-                  setReviews((prev) => [data.review ?? { _id: Date.now().toString(), user: { name: 'You' }, rating, comment, createdAt: new Date().toISOString() }, ...prev]);
-                }}
-              />
+                  reviewState.retry()
+ }} />}
             </div>
           </div>
 
@@ -794,7 +757,7 @@ export function HostelDetailPage() {
                 <div className="mt-6 border-t border-gold-500/20 pt-5 space-y-2">
                   {available > 0
                     ? <p className="text-gold-400 text-sm">✓ {available} bed{available > 1 ? 's' : ''} available</p>
-                    : <p className="text-cream-100/50 text-sm">Currently full — check back soon</p>
+                    : <p className="text-cream-100/50 text-sm">Confirm availability with the hostel</p>
                   }
                   {hostel.total_hostel_beds && (
                     <p className="text-xs text-cream-100/40">Total capacity: {hostel.total_hostel_beds} beds</p>
@@ -803,9 +766,7 @@ export function HostelDetailPage() {
                 {hostel.warden && (hostel.warden.name || hostel.warden.contact_number) && (
                   <WardenUnlock hostelId={hostel._id} warden={hostel.warden} />
                 )}
-                <div className="mt-6 pt-6 border-t border-gold-500/20">
-                  <ScheduleVisit propertyId={hostel._id} propertyType="hostel" propertyName={hostel.name} />
-                </div>
+
               </div>
 
               {/* Similar hostels in same area */}
@@ -839,6 +800,5 @@ export function HostelDetailPage() {
           </div>
         )}
       </Section>
-    </>
-  );
-}
+
+</>);}
